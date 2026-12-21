@@ -1,7 +1,8 @@
-# Các gói chính của môi trường gốc; pip tự giải quyết phụ thuộc còn lại.
+# Môi trường của server SkyNex (.venv-windows), Python 3.12. Cài bằng Cai_dat_SkyNex.cmd.
+# torch/torchvision bản CUDA 13.0 được cài trước từ https://download.pytorch.org/whl/cu130 (hoặc /cpu).
 lerobot[dataset,multi_task_dit]==0.7.0
 rustypot==1.13.1
-torch==2.15.0
-torchvision==0.29.2
+torch==2.13.0
+torchvision==0.28.0
 huggingface-hub==1.33.0
 num2words==0.5.14

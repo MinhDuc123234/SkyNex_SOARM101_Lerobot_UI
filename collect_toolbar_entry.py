@@ -1,6 +1,7 @@
 """Start the existing simulator with a compact always-on-top recording toolbar."""
 import os
 import ctypes
+import functools
 import sys
 import tkinter as tk
 import webbrowser
@@ -169,6 +170,73 @@ def rerecord_cancels_countdown(original_rerecord):
         self.continue_at = None
         return original_rerecord(self)
     return rerecord
+
+
+ENCODER_QUEUE = 90  # frames per camera buffered for the video encoder (3 s at 30 fps)
+
+
+def streaming_writer(LeRobotDataset):
+    """Make LeRobotDataset.create/resume encode the videos while recording, without ever dropping a frame.
+
+    LeRobot's default saves every episode by spawning one process per camera to encode its PNG frames: on Windows
+    each process imports torch again, so saving 6 s of 3 cameras took ~11 s, and that came on top of the
+    preparation time. Encoding during the episode makes the save ~0.5 s, so the wait between episodes is the time
+    set in SkyNex. Same codec (AV1) as before, so existing datasets can still be resumed. drop_on_full=False:
+    a busy encoder slows the loop (frames are then repeated to keep real speed) instead of losing frames.
+    """
+    if getattr(LeRobotDataset, '_skynex_streaming', False):
+        return
+
+    def wrap(name):
+        original = getattr(LeRobotDataset, name).__func__
+        names = set(sim.inspect.signature(original).parameters)
+
+        @functools.wraps(original)
+        def method(cls, *args, **kwargs):
+            if kwargs.get('streaming_encoding'):
+                for key, value in (('encoder_drop_on_full', False), ('encoder_queue_maxsize', ENCODER_QUEUE)):
+                    if key in names:
+                        kwargs.setdefault(key, value)
+            return original(cls, *args, **kwargs)
+        setattr(LeRobotDataset, name, classmethod(method))
+
+    for name in ('create', 'resume'):
+        if hasattr(LeRobotDataset, name):
+            wrap(name)
+    LeRobotDataset._skynex_streaming = True
+
+
+def open_dataset_streaming(original_open):
+    def open_dataset(cfg, log=print):
+        try:
+            from lerobot.datasets.lerobot_dataset import LeRobotDataset
+        except ImportError:
+            return original_open(cfg, log)
+        streaming = 'streaming_encoding' in sim.inspect.signature(LeRobotDataset.create).parameters
+        if cfg.use_videos and streaming:
+            streaming_writer(LeRobotDataset)
+            cfg.streaming = True
+        ds = original_open(cfg, log)
+        writer = getattr(ds, 'writer', None)
+        if cfg.use_videos and getattr(writer, '_streaming_encoder', None) is None:
+            # no streaming in this LeRobot: encode in this process (one process per camera is slower on Windows)
+            ds.save_episode = functools.partial(ds.save_episode, parallel_encoding=False)
+        else:
+            log('[DATA] videos are encoded while recording: saving an episode takes ~1 s')
+        return ds
+    return open_dataset
+
+
+def preload_dataset_code():
+    """Import LeRobot's dataset code in the background, so the first 'Bắt đầu ghi' does not wait ~5 s for it."""
+    import threading
+
+    def load():
+        try:
+            import lerobot.datasets.lerobot_dataset  # noqa: F401
+        except Exception:
+            pass
+    threading.Thread(target=load, daemon=True).start()
 
 
 def watch_skynex(app):
@@ -360,6 +428,8 @@ def control_tick_with_grasp_assist(app, now):
     if session.recording and not fresh:
         session.pause()
         app.log('[LEADER] signal lost -> recording paused (check the USB cable), resume with P')
+    if session.recording and getattr(app, '_moved_lamps', None):
+        app._moved_lamps = set()  # the episode started from the dragged poses; later resets use the reset poses
     due = frames_due(app, now)
     images = None
     if session.recording and due == 0:
@@ -415,7 +485,7 @@ def serve_policy(app, link):
     needs and hand them (with the joint state, in dataset units) to the waiting inference worker."""
     if link.reset_request:
         link.reset_request = False
-        app.reset_lamps()
+        reset_all(app)
     if not link.wants_frame():
         return
     rig, names = app.camrig, app.camrig.names
@@ -543,13 +613,13 @@ def add_setup_toolbar(app):
 
     def lamps_to_black_tray():
         app.scene_layout = None
-        app.reset_lamps()
+        reset_all(app)
         tell('4 đèn đã về lưới trong khay đen')
     button('default', 'Đèn về khay đen', lamps_to_black_tray)
 
     def back_to_opened():
         app.scene_layout = app.start_layout
-        app.reset_lamps()
+        reset_all(app)
         tell('Đèn đã về vị trí lúc mở (khay giữ nguyên chỗ hiện tại)')
     button('opened', 'Đèn về lúc mở', back_to_opened)
     returning = False
@@ -608,9 +678,78 @@ def apply_scene_layout(app):
         app.reset_lamps()
 
 
+def lamps_not_ready(app):
+    """Lamps that cannot be pinned yet: in the gripper, lifted or still settling after a drag."""
+    grasp = getattr(app, '_grasp', None)
+    held = {grasp.held} if grasp is not None and grasp.held is not None else set()
+    return sorted(held | set(layouts.lamps_in_air(app)))
+
+
+def pin_when_still(app, tell, allowed, on_pinned, tries=0):
+    """📌: the lamps as they are now become the reset pose. A lamp just dropped needs a few tenths of a second
+    to come to rest, so wait for it (up to 2 s) instead of refusing the click."""
+    if not allowed():
+        return
+    busy = lamps_not_ready(app)
+    if busy and tries < 8:
+        tell(f'Đợi đèn {", ".join(map(str, busy))} nằm yên rồi ghim…', 1.0)
+        app.after(250, lambda: pin_when_still(app, tell, allowed, on_pinned, tries + 1))
+        return
+    if busy:
+        tell(f'Đèn {", ".join(map(str, busy))} đang bị gắp hoặc chưa nằm yên · thả xuống rồi bấm lại')
+        return
+    try:
+        with app.lock:
+            app.scene_layout = layouts.pin_current(app, 'đã ghim (chưa lưu)')
+    except ValueError as exc:
+        tell(f'Không giữ được vị trí: {exc}')
+        return
+    app._moved_lamps = set()
+    app.log('[SCENE] current lamp positions kept for the next episodes')
+    on_pinned()
+
+
+def reset_all(app):
+    """An explicit reset (button): every lamp goes to its reset pose, including the ones the user just dragged."""
+    app._moved_lamps = set()
+    app.reset_lamps()
+
+
+def keep_dragged_lamps(original_reset_lamps):
+    """Automatic resets (start of a session, 'Tiếp tục ghi', Space) leave the lamps the user dragged since the last
+    episode where they were put: what is seen in 3D is what the next episode starts from. Pin (📌) to keep a
+    position for all the following episodes; reset_all() for a reset that moves every lamp."""
+    def reset_lamps(self):
+        w = self.w
+        moved = getattr(self, '_moved_lamps', set())
+        keep = {i: w.data.qpos[w.lamp_qadr[i]:w.lamp_qadr[i] + 7].copy() for i in moved if i in w.lamp_qadr}
+        original_reset_lamps(self)
+        if keep:
+            with self.lock:
+                for i, pose in keep.items():
+                    a, da = w.lamp_qadr[i], w.lamp_dadr[i]
+                    w.data.qpos[a:a + 7] = pose
+                    w.data.qvel[da:da + 6] = 0.0
+                sim.mujoco.mj_forward(w.model, w.data)
+            self.log(f'[SCENE] lamp(s) {sorted(keep)} kept where they were dragged')
+    return reset_lamps
+
+
+def track_dragged_lamps(original_on_press):
+    def on_press(self, e):
+        original_on_press(self, e)
+        drag = self.drag
+        if drag and drag.get('kind') == 'lamp':
+            if not hasattr(self, '_moved_lamps'):
+                self._moved_lamps = set()
+            self._moved_lamps.add(drag['key'])
+    return on_press
+
+
 def keep_lamps_on_rebuild(original_hard_reset):
-    """Setup mode: moving the (static) black tray rebuilds the world, which would throw away the lamps the user
-    already placed. Put them back: lamps standing in the black tray move with it, the others stay where they were."""
+    """Moving the (static) black tray rebuilds the world, which would throw away the lamps the user already placed.
+    Put them back: lamps standing in the black tray move with it (a pinned pose in the tray too), the others stay
+    where they were."""
     def hard_reset(self, black_xy=None, brown_xy=None):
         w = self.w
         poses = {i: w.data.qpos[a:a + 7].copy() for i, a in w.lamp_qadr.items()}
@@ -621,6 +760,15 @@ def keep_lamps_on_rebuild(original_hard_reset):
         if w is None or not hasattr(w, 'lamp_qadr'):
             return
         delta = sim.np.array(w.black_xy) - old_black
+        layout = getattr(self, 'scene_layout', None)
+        if layout is not None and sim.np.hypot(*delta) > 1e-6:
+            lamps = {}
+            for i, target in layout['lamps'].items():
+                target = sim.np.array(target, dtype=float)
+                if i in in_tray and i in poses and sim.np.hypot(*(target[:2] - poses[i][:2])) < 0.01:
+                    target[:2] += delta  # pinned in the tray: the pin moves with the tray
+                lamps[i] = target
+            self.scene_layout = {**layout, 'lamps': lamps}  # a copy: the opening layout stays as it was
         with self.lock:
             for i, a in w.lamp_qadr.items():
                 if i not in poses:
@@ -674,24 +822,12 @@ def add_policy_toolbar(app):
     def reset_scene():
         if idle():
             app.scene_layout = None
-            app.reset_lamps()
+            reset_all(app)
             tell('Đèn đã về khay đen')
     button('reset', 'Reset cảnh', reset_scene)
 
     def pin():
-        if not idle():
-            return
-        held = layouts.lamps_in_air(app)
-        if held:
-            tell(f'Đèn {", ".join(map(str, held))} chưa nằm yên · thả xuống rồi bấm lại')
-            return
-        try:
-            with app.lock:
-                app.scene_layout = layouts.pin_current(app, 'tùy chỉnh (chưa lưu)')
-        except ValueError as exc:
-            tell(f'Không giữ được vị trí: {exc}')
-            return
-        tell('Đã ghim vị trí đèn · "Đặt lại cảnh trước khi chạy" sẽ đưa đèn về đây')
+        pin_when_still(app, tell, idle, lambda: tell('📌 Đã ghim · "Đặt lại cảnh trước khi chạy" sẽ đưa đèn về đây'))
     button('pin', '📌 Giữ vị trí này', pin)
 
     def back_to_start():
@@ -707,7 +843,7 @@ def add_policy_toolbar(app):
         if not w.black_live and sim.np.hypot(black[0] - w.black_xy[0], black[1] - w.black_xy[1]) > 1e-6:
             app.hard_reset(black_xy=black)
         app.scene_layout = app.start_layout
-        app.reset_lamps()
+        reset_all(app)
         app.sync_entries()
         tell('Khay và đèn đã về như lúc mở simulator')
     button('start_layout', '↺ Bố trí lúc mở', back_to_start)
@@ -785,7 +921,7 @@ def add_toolbar(app):
         """Every lamp, wherever it is, back into the black tray (the tray stays where it was moved to)."""
         if app.session.state in (sim.Session.IDLE, sim.Session.RESET, sim.Session.DONE) and not app.drag:
             app.scene_layout = None  # also drops a pinned position: the next resets use the black tray too
-            app.reset_lamps()
+            reset_all(app)
             tell('Đèn đã về khay đen · các lần reset sau cũng về khay đen')
             if app.session.state == sim.Session.RESET:
                 app.session.reset_applied = True
@@ -851,22 +987,12 @@ def add_toolbar(app):
         if app.session.state == sim.Session.RESET:
             app.session.reset_applied = True
 
-    def pin():
-        if not layout_editable():
-            return
-        held = layouts.lamps_in_air(app)
-        if held:
-            tell(f'Đèn {", ".join(map(str, held))} đang được gắp / chưa nằm yên · thả xuống rồi bấm lại')
-            return
-        try:
-            with app.lock:
-                app.scene_layout = layouts.pin_current(app, 'tùy chỉnh (chưa lưu)')
-        except ValueError as exc:
-            tell(f'Không giữ được vị trí: {exc}')
-            return
+    def pinned():
         after_new_home()
-        app.log('[SCENE] current lamp positions kept for the next episodes')
-        tell('Đã ghim vị trí đèn · các episode sau reset về đúng chỗ này ("Reset cảnh" để bỏ ghim)')
+        tell('📌 Đã ghim · mọi episode sau bắt đầu với đèn ở đúng chỗ này ("Reset cảnh" để bỏ ghim)')
+
+    def pin():
+        pin_when_still(app, tell, layout_editable, pinned)
     button2('pin', '📌 Giữ vị trí này', pin,
             'Ghim vị trí đèn đang thấy: các lần reset sau đưa đèn về đúng chỗ này (kể cả khi dời khay). "Reset cảnh" bỏ ghim')
 
@@ -884,7 +1010,7 @@ def add_toolbar(app):
         if not w.black_live and sim.np.hypot(black[0] - w.black_xy[0], black[1] - w.black_xy[1]) > 1e-6:
             app.hard_reset(black_xy=black)  # static black tray: rebuilt at its first place
         app.scene_layout = app.start_layout
-        app.reset_lamps()
+        reset_all(app)
         app.sync_entries()
         after_new_home()
         tell('Khay và đèn đã về như lúc mở simulator')
@@ -893,9 +1019,9 @@ def add_toolbar(app):
     def save_layout():
         if not layout_editable() or os.environ.get('SKYNEX_DATA_DIR') is None:
             return
-        held = layouts.lamps_in_air(app)
+        held = lamps_not_ready(app)
         if held:
-            tell(f'Đèn {", ".join(map(str, held))} đang được gắp / chưa nằm yên · thả xuống rồi bấm lại')
+            tell(f'Đèn {", ".join(map(str, held))} đang bị gắp hoặc chưa nằm yên · thả xuống rồi bấm lại')
             return
         from tkinter import simpledialog
         win.attributes('-topmost', False)
@@ -913,20 +1039,23 @@ def add_toolbar(app):
         except (ValueError, OSError, RuntimeError) as exc:
             tell(f'Không lưu được bố trí: {exc}')
             return
+        app._moved_lamps = set()
         after_new_home()
         app.log(f'[SCENE] layout "{name}" saved to {path}')
         tell(f'Đã lưu bố trí "{name}" · các episode sau reset về đây; chọn lại được trong SkyNex')
     button2('save_layout', '💾 Lưu bố trí…', save_layout, 'Giữ vị trí này và lưu thành bố trí có tên để dùng cho lần thu sau')
+    pin_state = tk.StringVar(value='')
+    tk.Label(row2, textvariable=pin_state, bg='#111c2d', fg='#f2c46d', anchor='e').pack(side='right', padx=6)
     tk.Label(win, textvariable=hint, bg='#111c2d', fg='#7f93a8', anchor='w', padx=10).pack(fill='x', pady=(0, 4))
 
-    def lamps_moved():
-        """Lamps no longer where the next reset puts them (dragged in 3D)?"""
-        w = app.w
-        for i, target in layouts.reset_targets(app).items():
-            a = w.lamp_qadr[i]
-            if sim.np.hypot(*(w.data.qpos[a:a + 2] - target[:2])) > 0.01:
-                return True
-        return False
+    def where_reset():
+        """Shown all the time: where the next reset puts the lamps."""
+        layout = app.scene_layout
+        moved = sorted(i for i in getattr(app, '_moved_lamps', set()) if i in app.w.lamp_qadr)
+        text = ('Reset về: 📌 ' + str(layout.get('name') or 'chỗ đã ghim')) if layout is not None else 'Reset về: khay đen'
+        if moved and app.session.state in (sim.Session.IDLE, sim.Session.RESET):
+            text += f' · giữ đèn vừa kéo ({", ".join(map(str, moved))})'
+        return text
 
     def refresh():
         if not win.winfo_exists():
@@ -965,18 +1094,20 @@ def add_toolbar(app):
         elif st == sim.Session.RESET:
             text = (f'Xong episode {s.n_done + 1}/{s.cfg.n_episodes} · bấm "Tiếp tục ghi" hoặc "Ghi lại"'
                     if s.pending else 'Bấm "Tiếp tục ghi" để ghi lại episode')
-            if not s.reset_applied and not app.drag and lamps_moved():
-                text = 'Đèn đã bị dời · bấm "📌 Giữ vị trí này" nếu muốn giữ, không thì "Tiếp tục ghi" đưa đèn về ' + ('chỗ đã ghim' if app.scene_layout is not None else 'khay đen')
+            if not app.drag and getattr(app, '_moved_lamps', None):
+                text = ('Đèn vừa kéo giữ nguyên cho episode tới · bấm "📌 Giữ vị trí này" để giữ cho mọi episode sau, '
+                        '"Reset cảnh" để đưa hết về khay đen')
         elif st == sim.Session.SAVING:
             text = 'Đang lưu dataset…'
         elif st == sim.Session.DONE:
             text = 'Lỗi hoàn tất dataset · xem log trong simulator' if s.err else f'Đã kết thúc · lưu {s.n_done} episode · có thể Upload HF'
         else:
             text = 'Sẵn sàng ghi' if app.reader and app.leader_fresh() else 'Chưa kết nối Leader'
-            if st == sim.Session.IDLE and app.v_auto.get() and not app.drag and lamps_moved():
-                text = 'Đèn đã bị dời · bấm "📌 Giữ vị trí này" nếu muốn giữ, không thì "Bắt đầu ghi" đưa đèn về ' + ('chỗ đã ghim' if app.scene_layout is not None else 'khay đen')
+            if st == sim.Session.IDLE and not app.drag and getattr(app, '_moved_lamps', None):
+                text = ('Đèn vừa kéo giữ nguyên cho episode đầu · bấm "📌 Giữ vị trí này" để giữ cho mọi episode sau')
         if note['text'] and sim.time.time() < note['until']:
             text = note['text']
+        pin_state.set(where_reset())
         if not status.get().startswith('Đã mở SkyNex') or st != sim.Session.DONE:
             status.set(text)
         write_status(app)
@@ -1016,9 +1147,13 @@ if __name__ == '__main__':
         original_reset_lamps(self)
     sim.pp.add_fingertip_pads = add_pads_and_grasp_welds
     sim.Session.continue_at = None
+    sim.open_dataset = open_dataset_streaming(sim.open_dataset)
+    preload_dataset_code()
     sim.Session.tick = tick_waiting_for_continue(sim.Session.tick)
     sim.Session.rerecord = rerecord_cancels_countdown(sim.Session.rerecord)
-    sim.App.reset_lamps = reset_lamps_releasing_grasp
+    sim.App.reset_lamps = keep_dragged_lamps(reset_lamps_releasing_grasp)
+    sim.App.on_press = track_dragged_lamps(sim.App.on_press)
+    sim.App.hard_reset = keep_lamps_on_rebuild(sim.App.hard_reset)  # moving the black tray keeps the lamps placed
     def build_with_toolbar(self):
         original_build(self)
         add_gripper_preview(self)
@@ -1083,7 +1218,6 @@ if __name__ == '__main__':
             link.start()
         sim.App.build_ui = build_with_policy_link
     if SCENE_MODE == 'setup':
-        sim.App.hard_reset = keep_lamps_on_rebuild(sim.App.hard_reset)
         for key in ('k_space', 'k_next', 'k_rerecord'):
             setattr(sim.App, key, no_recording_in_setup(getattr(sim.App, key)))
     sim.main()

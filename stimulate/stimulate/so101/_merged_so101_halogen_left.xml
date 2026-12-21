@@ -2,7 +2,7 @@
   <compiler angle="radian" meshdir="D:/SkyNex/stimulate/stimulate/so101/assets" autolimits="true"/>
   <option timestep="0.002" cone="elliptic" impratio="10"/>
 
-  <statistic center="0.108 0.144 0.07" extent="0.6"/>
+  <statistic center="0.120 0.180 0.07" extent="0.6"/>
 
   <visual>
     <headlight diffuse="0.7 0.7 0.7" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
@@ -106,7 +106,7 @@
   
 
     
-    <body name="black_tray" pos="0.180000 0.240000 0">
+    <body name="black_tray" pos="0.200000 0.300000 0">
       <geom name="tray_visual" type="mesh" mesh="black_tray" material="tray_black"
             contype="0" conaffinity="0" group="2"/>
       <geom name="tray_floor"   type="box" size="0.069000 0.069000 0.005000" pos="0 0 0.005000" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3"/>
@@ -115,7 +115,7 @@
       <geom name="tray_wall_yn" type="box" size="0.063000 0.003000 0.007500" pos="0 -0.066000 0.017500" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3"/>
       <geom name="tray_wall_yp" type="box" size="0.063000 0.003000 0.007500" pos="0 0.066000 0.017500" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3"/>
     </body>
-    <body name="halogen_1" pos="0.150000 0.210000 0.010200">
+    <body name="halogen_1" pos="0.170000 0.270000 0.010200">
       <joint name="halogen_1_joint" type="free" damping="0"/>
       <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.5470e-06 8.5470e-06 8.9510e-06"/>
       <geom name="halogen_1_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey"
@@ -128,7 +128,7 @@
       <geom name="halogen_1_col5" type="mesh" mesh="lamp_col5" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3"/>
       <geom name="halogen_1_col6" type="mesh" mesh="lamp_col6" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3"/>
     </body>
-    <body name="halogen_2" pos="0.210000 0.210000 0.010200">
+    <body name="halogen_2" pos="0.230000 0.270000 0.010200">
       <joint name="halogen_2_joint" type="free" damping="0"/>
       <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.5470e-06 8.5470e-06 8.9510e-06"/>
       <geom name="halogen_2_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey"
@@ -141,7 +141,7 @@
       <geom name="halogen_2_col5" type="mesh" mesh="lamp_col5" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3"/>
       <geom name="halogen_2_col6" type="mesh" mesh="lamp_col6" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3"/>
     </body>
-    <body name="halogen_3" pos="0.150000 0.270000 0.010200">
+    <body name="halogen_3" pos="0.170000 0.330000 0.010200">
       <joint name="halogen_3_joint" type="free" damping="0"/>
       <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.5470e-06 8.5470e-06 8.9510e-06"/>
       <geom name="halogen_3_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey"
@@ -154,7 +154,7 @@
       <geom name="halogen_3_col5" type="mesh" mesh="lamp_col5" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3"/>
       <geom name="halogen_3_col6" type="mesh" mesh="lamp_col6" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3"/>
     </body>
-    <body name="halogen_4" pos="0.210000 0.270000 0.010200">
+    <body name="halogen_4" pos="0.230000 0.330000 0.010200">
       <joint name="halogen_4_joint" type="free" damping="0"/>
       <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.5470e-06 8.5470e-06 8.9510e-06"/>
       <geom name="halogen_4_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey"

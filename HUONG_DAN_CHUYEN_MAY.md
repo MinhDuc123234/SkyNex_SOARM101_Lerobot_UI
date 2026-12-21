@@ -1,7 +1,11 @@
 # Chuyển SkyNex sang máy Windows khác
 
-Gói mang đi chứa đủ để chạy mà **không cần cài gì thêm**: mã nguồn, simulator 3D (cảnh MuJoCo cùng
-môi trường Python của nó), môi trường Python của server, một bản Python 3.12, cài đặt, calibration và bố trí cảnh.
+Có hai cách:
+
+- **Tải từ GitHub rồi cài:** bấm đúp `Cai_dat_SkyNex.cmd`, xem [README.md](README.md) mục 1, cách A.
+  Cần mạng; không mang theo được model, dataset, calibration hay bố trí cảnh của máy cũ.
+- **Gói mang đi (dưới đây):** chứa đủ để chạy mà **không cần cài gì thêm**: mã nguồn, simulator 3D (cảnh MuJoCo
+  cùng môi trường Python của nó), môi trường Python của server, một bản Python 3.12, cài đặt, calibration và bố trí cảnh.
 
 ## Trên máy đang dùng: đóng gói
 

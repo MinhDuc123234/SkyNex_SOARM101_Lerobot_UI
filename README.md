@@ -6,19 +6,59 @@ SkyNex là giao diện web chạy trên máy Windows để làm việc với tay
 - xem lại, gộp, dọn và upload dataset lên Hugging Face;
 - chạy model, chia làm hai loại: model cho **robot thật** và model cho **mô phỏng (sim)**.
 
-Tài liệu này hướng dẫn **thu thập dữ liệu trong sim** từ đầu đến khi upload.
+Tài liệu này hướng dẫn **cài đặt** và **thu thập dữ liệu trong sim** từ đầu đến khi upload.
 Muốn chuyển SkyNex sang máy khác, xem [HUONG_DAN_CHUYEN_MAY.md](HUONG_DAN_CHUYEN_MAY.md).
 
 ---
 
-## 1. Chuẩn bị
+## 1. Cài đặt
 
 | Cần có | Ghi chú |
 |---|---|
 | Máy Windows 10/11, 64-bit | Có card NVIDIA thì sim chạy mượt hơn nhiều |
-| Thư mục SkyNex đầy đủ | Lấy từ gói `SkyNex_mang_di_*.zip` (có sẵn Python và thư viện) hoặc tự cài, xem [mục 8](#8-cài-từ-mã-nguồn-github) |
+| ~15 GB trống trên ổ đĩa | Python, PyTorch, MuJoCo, LeRobot |
+| Mạng Internet (chỉ lần cài đầu) | Tải khoảng 4–5 GB thư viện |
 | Tay Leader SO-101 + cáp USB | Có thể thử trước không cần tay, xem [mục 3.4](#34-chưa-có-tay-leader) |
 | Tài khoản Hugging Face | Chỉ cần khi upload dataset |
+
+Có hai cách. Chọn **một** trong hai.
+
+### Cách A: tải mã nguồn từ GitHub rồi cài tự động
+
+1. Tải mã nguồn về:
+   - có Git: `git clone https://github.com/MinhDuc123234/SkyNex_SOARM101_Lerobot_UI.git SkyNex`
+   - không có Git: trên GitHub bấm **Code → Download ZIP**, rồi giải nén.
+
+   Nên đặt ở đường dẫn ngắn, không dấu, ví dụ `D:\SkyNex`.
+2. Bấm đúp **`Cai_dat_SkyNex.cmd`**. Script làm lần lượt:
+
+   | Bước | Việc |
+   |---|---|
+   | 1 | Cài [uv](https://docs.astral.sh/uv/) (trình quản lý Python) nếu máy chưa có |
+   | 2 | Tải Python 3.12 và chép một bản vào `runtime\python312` |
+   | 3–4 | Tạo môi trường server `.venv-windows`: LeRobot 0.7.0, PyTorch 2.13 bản CUDA 13.0 |
+   | 5 | Tạo môi trường simulator 3D `stimulate\stimulate\venv`: MuJoCo 3.17, LeRobot 0.7.1, PyTorch bản CPU |
+   | 6 | Kiểm tra: in ra `server OK` và `simulator OK` |
+
+   - Máy **không có card NVIDIA**: mở cửa sổ lệnh trong thư mục SkyNex rồi chạy `Cai_dat_SkyNex.cmd cpu`
+     để tải PyTorch bản CPU, nhẹ hơn nhiều.
+   - Cài lỗi giữa chừng (mất mạng, hết dung lượng): chạy lại. Các bước đã xong sẽ được bỏ qua.
+3. Thấy dòng **Xong** là cài đặt hoàn tất. Mở SkyNex theo [mục 2](#2-mở-skynex).
+
+### Cách B: dùng gói zip mang từ máy khác
+
+Gói `SkyNex_mang_di_*.zip` tạo bằng `Dong_goi_SkyNex.cmd` đã có sẵn Python, đủ thư viện, cảnh 3D, calibration và bố trí cảnh.
+Chỉ cần giải nén rồi bấm đúp `Mo_SkyNex_Windows.cmd`, không phải cài gì.
+Xem [HUONG_DAN_CHUYEN_MAY.md](HUONG_DAN_CHUYEN_MAY.md).
+
+### Nếu gặp lỗi khi cài hoặc mở
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Thiếu `VCRUNTIME140.dll` / `MSVCP140.dll` | Cài *Microsoft Visual C++ Redistributable 2015–2022 (x64)* |
+| `server OK` nhưng báo `CUDA: False` | Máy chưa có driver NVIDIA đủ mới cho CUDA 13.0: cập nhật driver. Vẫn chạy được bằng CPU |
+| Mở simulator báo “Không tìm thấy thành phần simulator” | Bước 5 chưa xong: chạy lại `Cai_dat_SkyNex.cmd` |
+| Sim rất chậm | Collect Data → mục 03 → chọn *GPU rời (NVIDIA)*; cập nhật driver card đồ họa |
 
 ## 2. Mở SkyNex
 
@@ -92,7 +132,11 @@ Trang chính → **Collect Data** → tab **Thu dữ liệu**.
 - **Tạo dataset mới**: đặt **Tên dataset**, ví dụ `halogen_sim_01`.
   **Dùng dataset có sẵn**: chọn dataset trong máy để ghi **tiếp** vào cuối.
 - **Mô tả task**: câu mô tả việc cần làm, ví dụ *“Pick the lamp and place it in the brown tray”*. Câu này được ghi vào dataset và dùng khi train.
-- **Số episode**, **FPS** (thường 30), **Thời gian mỗi episode (giây)**, **Thời gian chuẩn bị (giây)** (khoảng nghỉ giữa hai episode để xếp lại cảnh).
+- **Số episode**, **FPS** (thường 30).
+- **Thời gian mỗi episode (giây)**: episode tự dừng đúng sau chừng ấy giây.
+  Thời gian tính theo đồng hồ thật, kể cả khi máy chậm; khi đó frame được lặp lại để video vẫn đúng tốc độ.
+- **Thời gian chuẩn bị (giây)**: đếm ngược sau khi bấm **▶ Tiếp tục ghi**, trước khi episode sau bắt đầu.
+  Video được encode ngay trong lúc ghi, nên lưu episode chỉ mất khoảng nửa giây và không cộng dồn vào thời gian chờ.
 - **Card đồ họa cho simulator**: chọn *GPU rời (NVIDIA)* nếu có (nhanh); *CPU · đồ họa tích hợp* để tiết kiệm pin.
 - **Thư mục lưu local**: để trống thì lưu vào thư mục LeRobot mặc định.
 
@@ -105,11 +149,11 @@ Kết nối Leader như [mục 3.1](#31-kết-nối-leader-trong-sim) nếu chư
 
 | Nút | Phím | Tác dụng |
 |---|---|---|
-| **● Bắt đầu ghi** | Space | Bắt đầu phiên, ghi episode đầu tiên |
+| **● Bắt đầu ghi** | Space | Bắt đầu phiên, ghi **ngay** episode đầu tiên |
 | **Lưu episode** | → | Lưu episode đang ghi, sang bước chuẩn bị |
-| **▶ Tiếp tục ghi** | | Sau khi lưu: bắt đầu episode tiếp theo (đếm ngược theo *Thời gian chuẩn bị*) |
+| **▶ Tiếp tục ghi** | | Xếp lại đèn rồi đếm ngược đúng *Thời gian chuẩn bị*, sau đó ghi episode tiếp theo |
 | **Ghi lại** | ← | Bỏ episode vừa ghi và ghi lại |
-| **Reset cảnh** | | Đưa **mọi** đèn về khay đen, ở chỗ khay đen đang đặt. Các lần reset sau cũng về khay đen |
+| **Reset cảnh** | | Đưa **mọi** đèn về khay đen, ở chỗ khay đen đang đặt, và bỏ ghim. Các lần reset sau cũng về khay đen |
 | **Tạm dừng / Tiếp tục** | P | Dừng hoặc tiếp tục ghi |
 | **Kết thúc** | Esc | Kết thúc phiên, ghi xong dataset |
 | **← Về SkyNex** | | Kết thúc (nếu đang thu), lưu, đóng sim và quay về **đúng tab SkyNex đang mở** |
@@ -119,21 +163,28 @@ Thanh trạng thái cho biết đang ở đâu, ví dụ *Đang ghi episode 3/20
 
 ### Thanh công cụ, hàng 2: Vị trí vật
 
-Giữa hai episode (lúc **chưa ghi** hoặc **đang chuẩn bị**) có thể kéo đèn và khay bằng chuột trái để đổi vị trí cho episode sau:
+Giữa hai episode (lúc **chưa ghi** hoặc **đang chuẩn bị**) có thể kéo đèn và khay bằng chuột trái để đổi vị trí:
+
+- **Đèn vừa kéo giữ nguyên cho episode kế tiếp.** Khi bấm “Tiếp tục ghi”, chỉ những đèn bạn **không** kéo mới được xếp lại.
+  Sang episode sau nữa, đèn đó lại về chỗ reset (khay đen hoặc chỗ đã ghim).
+- Muốn giữ một vị trí cho **mọi** episode sau thì bấm **📌**.
+- Kéo **khay đen** sang chỗ khác: đèn nằm trong khay đi theo khay, đèn bên ngoài đứng yên. Chỗ ghim nằm trong khay cũng đi theo khay.
+- Cuối hàng 2 luôn hiện **“Reset về: …”**: *khay đen* hoặc *📌 tên chỗ ghim*, kèm các đèn vừa kéo đang được giữ.
 
 | Nút | Tác dụng |
 |---|---|
-| **📌 Giữ vị trí này** | Ghim vị trí hiện tại của đèn. Các lần reset sau sẽ đưa đèn về đúng chỗ này. Không ghim được khi có đèn đang lơ lửng hoặc đang rơi |
+| **📌 Giữ vị trí này** | Ghim vị trí hiện tại của mọi đèn. Từ đây mọi lần reset đưa đèn về đúng chỗ này, kể cả khi dời khay. Bấm ngay sau khi thả đèn cũng được: nút tự đợi đèn nằm yên rồi mới ghim. Không ghim được đèn đang bị gripper gắp |
 | **↺ Bố trí lúc mở** | Đưa khay đen, khay nâu và đèn về đúng vị trí lúc mở sim |
-| **💾 Lưu bố trí…** | Lưu vị trí hiện tại thành một bố trí có tên, chọn lại được ở mục 02 cho lần thu sau |
+| **💾 Lưu bố trí…** | Ghim **và** lưu thành một bố trí có tên, chọn lại được ở mục 02 cho lần thu sau. Chỗ ghim bằng 📌 chỉ có hiệu lực đến khi đóng sim |
 
 ### Một vòng thu điển hình
 
-1. Bấm **● Bắt đầu ghi**. Đợi đếm ngược, rồi dùng tay Leader điều khiển tay ảo gắp đèn và đặt vào khay nâu.
+1. Cầm sẵn tay Leader, bấm **● Bắt đầu ghi** (hoặc Space). Episode đầu bắt đầu ngay. Dùng tay Leader điều khiển tay ảo gắp đèn và đặt vào khay nâu.
    Khi gắp được, dưới sàn hiện vùng chiếu xuống khay để đặt cho đúng.
 2. Làm xong: bấm **Lưu episode** (→). Làm hỏng: bấm **Ghi lại** (←).
-3. Lúc chuẩn bị, đèn tự về khay đen (hoặc về chỗ đã ghim). Muốn đổi vị trí thì kéo vật rồi bấm 📌.
-4. Bấm **▶ Tiếp tục ghi** cho episode sau. Lặp lại đến đủ số episode.
+3. Muốn episode sau đặt đèn ở chỗ khác thì kéo đèn tới đó. Muốn giữ chỗ đó lâu dài thì bấm 📌.
+4. Bấm **▶ Tiếp tục ghi**: đèn chưa kéo về chỗ reset, đếm ngược *Thời gian chuẩn bị*, rồi ghi episode sau.
+   Lặp lại đến đủ số episode.
 5. Bấm **Kết thúc** (Esc) hoặc **← Về SkyNex**. Đợi chữ *Đã kết thúc · lưu N episode*.
 
 Mẹo:
@@ -163,25 +214,28 @@ Trang chính → khu vực model có hai tab:
 Khi thêm hoặc tải model, chọn loại *Robot thật* hoặc *Mô phỏng*. SkyNex tự đoán loại theo camera của model.
 Nếu đoán sai, đổi bằng nút **Chuyển sang model …** trên thẻ model.
 
-## 8. Cài từ mã nguồn GitHub
+## 8. Cài thủ công (khi không dùng được `Cai_dat_SkyNex.cmd`)
 
-Repo này **không** chứa môi trường Python, model hay dataset, vì chúng quá nặng.
-Cách dễ nhất là dùng gói zip tạo bằng `Dong_goi_SkyNex.cmd`, xem [HUONG_DAN_CHUYEN_MAY.md](HUONG_DAN_CHUYEN_MAY.md).
-Nếu tự cài từ repo, cần Python 3.12 64-bit và [uv](https://docs.astral.sh/uv/) hoặc pip:
+Các lệnh tương đương với script, chạy trong thư mục SkyNex. Cần đã cài [uv](https://docs.astral.sh/uv/):
 
 ```bat
-rem Server SkyNex
-py -3.12 -m venv .venv-windows
-.venv-windows\Scripts\python -m pip install -r requirements-portable.txt
+uv python install 3.12
+rem chép thư mục Python 3.12 của uv (lệnh "uv python find 3.12" cho biết đường dẫn) vào runtime\python312
 
-rem Simulator
-py -3.12 -m venv stimulate\stimulate\venv
-stimulate\stimulate\venv\Scripts\python -m pip install -r stimulate\requirements-sim.txt
+rem Server SkyNex
+uv venv .venv-windows --python runtime\python312\python.exe
+uv pip install --python .venv-windows\Scripts\python.exe torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cu130
+uv pip install --python .venv-windows\Scripts\python.exe -r requirements-portable.txt
+
+rem Simulator 3D
+uv venv stimulate\stimulate\venv --python runtime\python312\python.exe
+uv pip install --python stimulate\stimulate\venv\Scripts\python.exe torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python stimulate\stimulate\venv\Scripts\python.exe -r stimulate\requirements-sim.txt
 ```
 
-Sau đó bấm đúp `Mo_SkyNex_Windows.cmd`.
-Simulator dùng `runtime\python312\python.exe` nếu có, nếu không thì dùng Python 3.12 do uv cài.
-Torch bản GPU cần cài theo hướng dẫn ở pytorch.org cho đúng phiên bản CUDA.
+Máy không có NVIDIA thì thay `cu130` bằng `cpu` ở lệnh torch của server.
+Simulator chạy bằng `runtime\python312\python.exe` với thư viện trong `stimulate\stimulate\venv`.
+Nếu không có `runtime\python312`, simulator dùng Python 3.12 do uv cài.
 
 ## Cấu trúc thư mục
 
@@ -192,4 +246,6 @@ Torch bản GPU cần cài theo hướng dẫn ở pytorch.org cho đúng phiên
 | `stimulate/stimulate/` | Cảnh MuJoCo SO-101 (`collect_ui.py`, `pick_place*.py`, mô hình `so101/`) |
 | `inference_worker.py`, `policy_runtime.py`, `rollout_bridge.py` | Chạy model LeRobot (robot thật và sim) |
 | `studio_data_windows/` | Dữ liệu của máy: thư viện model, calibration, bố trí cảnh (không đưa lên GitHub) |
+| `Cai_dat_SkyNex.cmd`, `requirements-portable.txt`, `stimulate/requirements-sim.txt` | Cài môi trường từ mã nguồn |
+| `Mo_SkyNex_Windows.cmd` | Mở SkyNex |
 | `portable_setup.py`, `pack_skynex.py`, `Dong_goi_SkyNex.cmd` | Đóng gói và tự sửa đường dẫn khi chuyển máy |
