@@ -1,0 +1,28 @@
+# Python environments and bundled runtime (too large; carried by Dong_goi_SkyNex.cmd)
+.venv-windows/
+runtime/
+stimulate/stimulate/venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Machine / user data: models, calibration, ports, layouts, logs
+studio_data/
+studio_data_windows/
+portable_extras/
+stimulate/stimulate/collect_ui_settings.json
+*.log
+
+# Archives and backups
+*.zip
+*.zip.part
+SkyNex_mang_di_*/
+*.bak
+stimulate.zip
+
+# Editor / OS
+.vscode/
+.claude/
+Thumbs.db
+desktop.ini
+SkyNex_Academic_Report.docx

@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="halogen_tray_objects">
+  
+  <asset>
+    <material name="tray_black" rgba="0.04 0.04 0.04 1" specular="0.15" shininess="0.2" />
+    <material name="halogen_grey" rgba="0.80 0.81 0.80 1" specular="0.5" shininess="0.4" />
+
+    <mesh name="black_tray" file="black_tray.stl" scale="0.001 0.001 0.001" />
+    <mesh name="halogen_lamp" file="halogen_lamp.stl" scale="0.001 0.001 0.001" />
+    
+    <mesh name="halogen_lamp_col0" file="halogen_lamp_col0.stl" scale="0.001 0.001 0.001" maxhullvert="64" />
+    <mesh name="halogen_lamp_col1" file="halogen_lamp_col1.stl" scale="0.001 0.001 0.001" maxhullvert="64" />
+    <mesh name="halogen_lamp_col2" file="halogen_lamp_col2.stl" scale="0.001 0.001 0.001" maxhullvert="64" />
+  </asset>
+
+  <worldbody>
+    <frame name="halogen_tray" pos="0.22 0.16 0">
+
+      
+      <body name="black_tray">
+        <geom name="tray_visual" type="mesh" mesh="black_tray" material="tray_black" contype="0" conaffinity="0" group="2" />
+        
+        <geom name="tray_floor" type="box" size="0.11 0.11 0.005" pos="0 0 0.005" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3" />
+        <geom name="tray_wall_xn" type="box" size="0.005 0.11 0.0075" pos="-0.105 0 0.0175" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3" />
+        <geom name="tray_wall_xp" type="box" size="0.005 0.11 0.0075" pos="0.105 0 0.0175" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3" />
+        <geom name="tray_wall_yn" type="box" size="0.1 0.005 0.0075" pos="0 -0.105 0.0175" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3" />
+        <geom name="tray_wall_yp" type="box" size="0.1 0.005 0.0075" pos="0 0.105 0.0175" group="3" friction="1 0.005 0.0001" rgba="0.2 0.2 0.2 0.3" />
+      </body>
+
+      
+      <body name="halogen_1" pos="-0.05 -0.05 0.0102">
+        <freejoint name="halogen_1_joint" />
+        <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.547e-06 8.547e-06 8.951e-06" />
+        <geom name="halogen_1_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey" contype="0" conaffinity="0" group="2" mass="0" />
+        <geom name="halogen_1_col0" type="mesh" mesh="halogen_lamp_col0" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_1_col1" type="mesh" mesh="halogen_lamp_col1" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_1_col2" type="mesh" mesh="halogen_lamp_col2" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+      </body>
+      <body name="halogen_2" pos="0.05 -0.05 0.0102">
+        <freejoint name="halogen_2_joint" />
+        <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.547e-06 8.547e-06 8.951e-06" />
+        <geom name="halogen_2_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey" contype="0" conaffinity="0" group="2" mass="0" />
+        <geom name="halogen_2_col0" type="mesh" mesh="halogen_lamp_col0" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_2_col1" type="mesh" mesh="halogen_lamp_col1" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_2_col2" type="mesh" mesh="halogen_lamp_col2" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+      </body>
+      <body name="halogen_3" pos="-0.05 0.05 0.0102">
+        <freejoint name="halogen_3_joint" />
+        <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.547e-06 8.547e-06 8.951e-06" />
+        <geom name="halogen_3_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey" contype="0" conaffinity="0" group="2" mass="0" />
+        <geom name="halogen_3_col0" type="mesh" mesh="halogen_lamp_col0" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_3_col1" type="mesh" mesh="halogen_lamp_col1" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_3_col2" type="mesh" mesh="halogen_lamp_col2" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+      </body>
+      <body name="halogen_4" pos="0.05 0.05 0.0102">
+        <freejoint name="halogen_4_joint" />
+        <inertial pos="0 0 0.020146" mass="0.03" diaginertia="8.547e-06 8.547e-06 8.951e-06" />
+        <geom name="halogen_4_visual" type="mesh" mesh="halogen_lamp" material="halogen_grey" contype="0" conaffinity="0" group="2" mass="0" />
+        <geom name="halogen_4_col0" type="mesh" mesh="halogen_lamp_col0" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_4_col1" type="mesh" mesh="halogen_lamp_col1" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+        <geom name="halogen_4_col2" type="mesh" mesh="halogen_lamp_col2" group="3" mass="0" friction="1 0.005 0.0001" rgba="0.8 0.8 0.8 0.3" />
+      </body>
+    </frame>
+  </worldbody>
+</mujoco>

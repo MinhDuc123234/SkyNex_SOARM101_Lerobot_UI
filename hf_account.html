@@ -1,0 +1,44 @@
+<div class="hfa" id="hfa">
+ <button type="button" class="hfa-chip" id="hfa-chip" aria-haspopup="dialog" aria-expanded="false"><span class="hfa-logo" aria-hidden="true">🤗</span><span id="hfa-label">Hugging Face</span><span class="hfa-dot" id="hfa-dot" aria-hidden="true"></span></button>
+ <dialog class="hfa-pop" id="hfa-pop" aria-label="Tài khoản Hugging Face">
+  <div id="hfa-in" hidden><p class="hfa-title">Đã đăng nhập Hugging Face</p><p class="hfa-user" id="hfa-user"></p><p class="hfa-muted">Upload dataset và tải model dùng tài khoản này.</p><div class="hfa-row"><a class="hfa-link" id="hfa-profile" target="_blank" rel="noopener noreferrer">Trang cá nhân ↗</a><button type="button" class="hfa-btn ghost" id="hfa-logout">Đăng xuất</button></div></div>
+  <form id="hfa-out" hidden><p class="hfa-title">Đăng nhập Hugging Face</p><label class="hfa-field">Access token (quyền write)<input id="hfa-token" type="password" autocomplete="off" placeholder="hf_…"></label><div class="hfa-row"><a class="hfa-link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Tạo token ↗</a><button type="submit" class="hfa-btn" id="hfa-login">Đăng nhập</button></div></form>
+  <p class="hfa-muted hfa-msg" id="hfa-msg">Token được lưu trên máy này (thư mục Hugging Face của Windows); simulator và LeRobot dùng chung.</p>
+ </dialog>
+</div>
+<style>
+.hfa{position:relative;margin-left:auto}.hfa-chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid #3a4a63;border-radius:999px;background:#18233a;color:#dae2fd;font:inherit;font-size:13px;cursor:pointer}.hfa-chip:hover{border-color:#68d6c1}.hfa-logo{font-size:16px;line-height:1}.hfa-dot{width:8px;height:8px;border-radius:50%;background:#6b778c}.hfa[data-state=in] .hfa-dot{background:#4fd1a5;box-shadow:0 0 0 3px #4fd1a533}.hfa[data-state=error] .hfa-dot{background:#ff8a80}
+.hfa-pop{position:fixed;inset:62px 24px auto auto;margin:0;z-index:60;width:340px;padding:16px;border:1px solid #334253;border-radius:12px;background:#0f192b;box-shadow:0 18px 50px #000a;color:#dae2fd}.hfa-pop::backdrop{background:#02071366}#hfa-in[hidden],#hfa-out[hidden]{display:none}.hfa-title{font-weight:700;font-size:14px;margin-bottom:8px}.hfa-user{font-size:18px;color:#7fe0c4;margin-bottom:4px;word-break:break-all}.hfa-muted{color:#9fb0c4;font-size:12px;line-height:1.5}.hfa-msg{margin-top:10px}.hfa-msg.err{color:#ff9b8f}.hfa-msg.ok{color:#7fe0c4}
+.hfa-field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#c0cbd8}.hfa-field input{border:1px solid #34445a;border-radius:8px;background:#081222;color:#e5edf8;padding:9px 10px;font:inherit;font-size:14px}.hfa-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.hfa-link{color:#7de2ce;font-size:13px}.hfa-btn{border:1px solid #68d6c1;background:#174b48;color:#eafff9;padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}.hfa-btn.ghost{border-color:#42516b;background:#202d43;color:#dae2fd}.hfa-btn:disabled{opacity:.5;cursor:not-allowed}
+</style>
+<script>
+(()=>{
+ // Hugging Face account in the top bar: shows whether this machine is logged in; login / logout without leaving the page.
+ const $=id=>document.getElementById(id),root=$('hfa'),pop=$('hfa-pop');
+ const msg=(text,kind)=>{const el=$('hfa-msg');el.textContent=text||'Token được lưu trên máy này (thư mục Hugging Face của Windows); simulator và LeRobot dùng chung.';el.className='hfa-muted hfa-msg'+(kind?' '+kind:'')};
+ async function call(url,body){const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(r.status===404)throw Error('SkyNex đang chạy bản cũ chưa có chức năng này. Hãy tắt SkyNex rồi mở lại.');if(!r.ok)throw Error(d.error||('HTTP '+r.status));return d}
+ function show(a){
+  const inn=!!(a&&a.logged_in);root.dataset.state=inn?'in':(a&&a.error?'error':'out');
+  $('hfa-label').textContent=inn?a.user:'Đăng nhập Hugging Face';$('hfa-in').hidden=!inn;$('hfa-out').hidden=inn;
+  if(inn){$('hfa-user').textContent=a.user;$('hfa-profile').href='https://huggingface.co/'+encodeURIComponent(a.user)}
+  if(a&&a.error&&!inn)msg(a.error,'err');
+  window.skynexHfAccount=a||{logged_in:false};
+ }
+ async function load(refresh){try{show(await call('/api/hf-account'+(refresh?'?refresh=1':'')))}catch(e){root.dataset.state='error';$('hfa-label').textContent='Hugging Face';msg(e.message,'err')}}
+ const changed=()=>window.dispatchEvent(new Event('skynex-hf-account'));
+ function toggle(open,modal){
+  if(!open){if(pop.open)pop.close();return}
+  if(!pop.open)modal?pop.showModal():pop.show();  // modal = above another open dialog (Collect Data)
+  $('hfa-chip').setAttribute('aria-expanded','true');if(!$('hfa-out').hidden)setTimeout(()=>$('hfa-token').focus(),0)}
+ pop.addEventListener('close',()=>$('hfa-chip').setAttribute('aria-expanded','false'));
+ $('hfa-chip').addEventListener('click',e=>{e.stopPropagation();toggle(!pop.open,false)});
+ pop.addEventListener('click',e=>{if(e.target===pop){const b=pop.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)toggle(false)}});
+ document.addEventListener('click',e=>{if(pop.open&&!root.contains(e.target))toggle(false)});
+ $('hfa-out').addEventListener('submit',async e=>{e.preventDefault();const b=$('hfa-login');b.disabled=true;msg('Đang kiểm tra token…');
+  try{const r=await call('/api/hf-login',{token:$('hfa-token').value});$('hfa-token').value='';show(r);msg('Đã đăng nhập: '+r.user,'ok');changed()}catch(err){msg(err.message,'err')}finally{b.disabled=false}});
+ $('hfa-logout').addEventListener('click',async()=>{try{show(await call('/api/hf-logout',{}));msg('Đã đăng xuất.');changed()}catch(err){msg(err.message,'err')}});
+ window.skynexHfLogin=()=>{toggle(true,!!document.querySelector('dialog[open]:not(#hfa-pop)'))};  // other panels: "Đăng nhập" links open this popover
+ window.addEventListener('skynex-hf-account-refresh',()=>load(true));
+ load(false);
+})();
+</script>

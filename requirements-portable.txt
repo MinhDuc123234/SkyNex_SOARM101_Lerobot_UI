@@ -1,0 +1,7 @@
+# Các gói chính của môi trường gốc; pip tự giải quyết phụ thuộc còn lại.
+lerobot[dataset,multi_task_dit]==0.7.0
+rustypot==1.13.1
+torch==2.15.0
+torchvision==0.29.2
+huggingface-hub==1.33.0
+num2words==0.5.14

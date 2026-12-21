@@ -1,0 +1,50 @@
+<mujoco model="so101_halogen_left_scene">
+  <compiler meshdir="assets" autolimits="true"/>
+  <option timestep="0.002" cone="elliptic" impratio="10"/>
+
+  <statistic center="0.18 0.08 0.12" extent="0.65"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="150" elevation="-30"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <material name="col0_mat" rgba="0.15 0.85 0.95 0.85" specular="0.4" shininess="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.2 0.1 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- SO-101 robot from your URDF -->
+    <body name="so101_root" pos="0 0 0">
+      <include file="so101_new_calib.urdf"/>
+    </body>
+
+    <!-- Extra collision-hull reference lamp (halogen_lamp_col0.stl) on the left beside the tray -->
+    <body name="halogen_col0_ref" pos="0.22 0.31 0.002">
+      <freejoint name="halogen_col0_ref_joint"/>
+      <inertial pos="0 0 0.02" mass="0.03" diaginertia="8.5e-6 8.5e-6 8.9e-6"/>
+      <geom name="halogen_col0_ref_geom" type="mesh" mesh="halogen_lamp_col0"
+            material="col0_mat" friction="1 0.005 0.0001"/>
+    </body>
+  </worldbody>
+
+  <!-- Tray + 4 halogen lamps (update <frame name="halogen_tray" pos="0.22 0.16 0"> inside this file to shift left) -->
+  <include file="halogen_tray_objects.xml"/>
+
+  <actuator>
+    <position name="act_shoulder_pan"  joint="shoulder_pan"  kp="40" kv="4"/>
+    <position name="act_shoulder_lift" joint="shoulder_lift" kp="40" kv="4"/>
+    <position name="act_elbow_flex"    joint="elbow_flex"    kp="40" kv="4"/>
+    <position name="act_wrist_flex"    joint="wrist_flex"    kp="30" kv="3"/>
+    <position name="act_wrist_roll"    joint="wrist_roll"    kp="25" kv="2.5"/>
+    <position name="act_gripper"       joint="gripper"       kp="25" kv="2.5"/>
+  </actuator>
+</mujoco>

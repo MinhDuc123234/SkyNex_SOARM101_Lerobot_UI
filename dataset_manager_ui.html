@@ -1,0 +1,240 @@
+<style>
+#dsm-root [hidden]{display:none!important}
+.dsm-body{display:grid;grid-template-columns:300px 1fr;min-height:560px}
+.dsm-side{border-right:1px solid #293448;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dsm-tools{display:flex;gap:8px}
+.dsm-tools input{flex:1;min-width:0;border:1px solid #34445a;border-radius:8px;background:#081222;color:#e5edf8;padding:8px 10px;font:inherit;font-size:13px}
+.dsm-btn{border:1px solid #37465a;background:#1b2a3f;color:#cfe0f2;padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}
+.dsm-btn:hover:not(:disabled){border-color:#68d6c1}
+.dsm-btn:disabled{opacity:.45;cursor:not-allowed}
+.dsm-btn.primary{border-color:#68d6c1;background:#174b48;color:#eafff9}
+.dsm-btn.danger{border-color:#8a4b3c;background:#3a1f1a;color:#ffd9cf}
+.dsm-list{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:640px;padding-right:2px}
+.dsm-group{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7f8ea3;margin:6px 2px 0}
+.dsm-item{display:block;width:100%;text-align:left;border:1px solid #26364b;border-radius:10px;background:#101b2d;color:#dae2fd;padding:10px 11px;cursor:pointer;font:inherit}
+.dsm-item:hover{border-color:#3d5a6e}.dsm-item.on{border-color:#68d6c1;background:#152e34}
+.dsm-item b{display:block;font-size:13.5px;overflow-wrap:anywhere}
+.dsm-item small{display:block;color:#9fb0c4;font-size:12px;margin-top:3px}
+.dsm-tag{display:inline-block;font-size:10.5px;border-radius:5px;padding:1px 6px;margin-right:4px;background:#1d2b40;color:#aab7c9}
+.dsm-tag.sim{background:#173c3a;color:#7de2ce}.dsm-tag.real{background:#2d2a45;color:#c4b8ff}.dsm-tag.warn{background:#3d2c14;color:#ffc879}
+.dsm-main{padding:16px 20px;min-width:0}
+.dsm-empty{color:#8f9db0;padding:60px 0;text-align:center}
+.dsm-title{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.dsm-title h3{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.dsm-tabs{display:flex;gap:4px;border-bottom:1px solid #293448;margin:14px 0}
+.dsm-tabs button{border:0;background:none;color:#9fb0c4;padding:9px 14px;cursor:pointer;font:inherit;font-size:13.5px;border-bottom:2px solid transparent}
+.dsm-tabs button.on{color:#eafff9;border-bottom-color:#68d6c1}#dsm-continue{color:#7fe0c4}#dsm-continue:disabled{opacity:.4;cursor:not-allowed}
+.dsm-preview{display:grid;grid-template-columns:230px 1fr;gap:14px}
+.dsm-eps{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dsm-eps-list{display:flex;flex-direction:column;gap:4px;overflow:auto;max-height:470px}
+.dsm-ep{display:flex;align-items:center;gap:8px;border:1px solid #233246;border-radius:8px;padding:6px 8px;background:#0f1a2b;cursor:pointer;font-size:12.5px}
+.dsm-ep.on{border-color:#68d6c1;background:#152e34}.dsm-ep.del{border-color:#8a4b3c;background:#2a1915}
+.dsm-ep span{flex:1}.dsm-ep input{accent-color:#ff8a65}
+.dsm-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.dsm-cam{position:relative;background:#050a14;border:1px solid #233246;border-radius:8px;overflow:hidden;aspect-ratio:4/3}
+.dsm-cam video{width:100%;height:100%;object-fit:contain;display:block}
+.dsm-cam em{position:absolute;left:7px;top:6px;font-style:normal;font-size:11px;background:#000a;border-radius:4px;padding:1px 6px;color:#dae2fd}
+.dsm-controls{display:flex;align-items:center;gap:10px;margin:10px 0}
+.dsm-controls input[type=range]{flex:1;accent-color:#68d6c1}
+.dsm-controls select{border:1px solid #34445a;border-radius:7px;background:#081222;color:#e5edf8;padding:5px}
+.dsm-time{font-variant-numeric:tabular-nums;font-size:12.5px;color:#aab7c9;min-width:110px;text-align:right}
+.dsm-chart{width:100%;height:230px;background:#0a1322;border:1px solid #233246;border-radius:8px;display:block}
+.dsm-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px}
+.dsm-legend label{display:flex;align-items:center;gap:5px;border:1px solid #26364b;border-radius:6px;padding:3px 7px;cursor:pointer;color:#c0cbd8}
+.dsm-legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.dsm-box{border:1px solid #26364b;border-radius:10px;background:#101b2d;padding:13px 14px;font-size:13px;line-height:1.6;color:#c0cbd8}
+.dsm-box b{color:#e5edf8}.dsm-box .bad{color:#ff9f7a}.dsm-box .good{color:#7de2ce}
+.dsm-form{display:grid;gap:12px;max-width:620px}
+.dsm-form label.f{display:flex;flex-direction:column;gap:6px;color:#c0cbd8;font-size:12px}
+.dsm-form input[type=text],.dsm-form input[type=password],.dsm-clean input{border:1px solid #34445a;border-radius:8px;background:#081222;color:#e5edf8;padding:9px 10px;font:inherit;font-size:14px}
+.dsm-check{display:flex;gap:8px;align-items:center;font-size:13px;color:#c0cbd8}
+.dsm-check input{accent-color:#68d6c1}
+.dsm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dsm-clean{display:flex;flex-direction:column;gap:8px;border:1px solid #5a3a31;border-radius:9px;padding:10px;background:#1d1310;font-size:12.5px;line-height:1.5;color:#ffd9cf}.dsm-clean label{display:flex;flex-direction:column;gap:4px;color:#e9c3b8}.dsm-clean b{color:#fff}
+.dsm-merge-list{display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto}
+.dsm-merge-list label{display:flex;gap:9px;align-items:center;border:1px solid #26364b;border-radius:8px;padding:8px 10px;background:#0f1a2b;font-size:13px}
+.dsm-job{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;padding:12px 20px;border-top:1px solid #293448;background:#0d1a2c;font-size:13px}
+.dsm-job .msg{flex:1;min-width:0;overflow-wrap:anywhere}
+.dsm-bar{width:180px;height:7px;border-radius:5px;background:#1d2b40;overflow:hidden}
+.dsm-bar i{display:block;height:100%;background:#68d6c1;width:0}
+.dsm-job.err{background:#2a1512}.dsm-job.ok{background:#0f2a26}
+.dsm-job a{color:#7de2ce}
+@media(max-width:900px){.dsm-body,.dsm-preview{grid-template-columns:1fr}.dsm-side{border-right:0;border-bottom:1px solid #293448}}
+</style>
+<div class="dsm" id="dsm-root">
+ <div class="dsm-body">
+  <aside class="dsm-side">
+   <div class="dsm-tools"><input id="dsm-filter" placeholder="Tìm dataset…" autocomplete="off"><button class="dsm-btn" id="dsm-refresh" type="button">Làm mới</button></div>
+   <div class="dsm-list" id="dsm-list"><p class="collect-muted">Đang tìm dataset…</p></div>
+  </aside>
+  <section class="dsm-main">
+   <div class="dsm-empty" id="dsm-empty">Chọn một dataset bên trái để xem trước, gộp hoặc upload.</div>
+   <div id="dsm-detail" hidden>
+    <div class="dsm-title"><div><h3 id="dsm-name"></h3><p class="collect-muted" id="dsm-meta"></p></div><button class="dsm-btn primary" id="dsm-to-upload" type="button">Upload lên Hugging Face →</button></div>
+    <nav class="dsm-tabs"><button type="button" data-tab="preview" class="on">Xem trước</button><button type="button" id="dsm-continue" title="Thu thêm episode vào dataset này bằng simulator">● Thu tiếp</button><button type="button" data-tab="merge">Gộp dataset</button></nav>
+    <div id="dsm-tab-preview" class="dsm-tab">
+     <div class="dsm-preview">
+      <div class="dsm-eps">
+       <div class="collect-muted">Episode · bấm để xem; tick ô ☐ bên phải nếu muốn bỏ episode lỗi</div>
+       <div class="dsm-eps-list" id="dsm-eps"></div>
+       <div class="dsm-clean" id="dsm-clean" hidden><span>Bỏ <b id="dsm-clean-count">0</b> episode đã tick (<span id="dsm-clean-list"></span>).</span><span>Dataset đang xem <b>không bị sửa</b>: SkyNex tạo một dataset <b>mới</b> chứa các episode còn lại.</span><label>Tên dataset mới<input id="dsm-clean-name" autocomplete="off"></label><button class="dsm-btn danger" id="dsm-clean-go" type="button">Tạo dataset mới (bỏ episode đã tick)</button><button class="dsm-btn" id="dsm-clean-clear" type="button">Bỏ tick tất cả</button></div>
+      </div>
+      <div>
+       <div class="dsm-videos" id="dsm-videos"></div>
+       <div class="dsm-controls"><button class="dsm-btn" id="dsm-play" type="button" aria-label="Phát">▶</button><input type="range" id="dsm-seek" min="0" max="1000" value="0" aria-label="Thời gian"><span class="dsm-time" id="dsm-time">0.0 / 0.0 s</span><select id="dsm-rate" aria-label="Tốc độ phát"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+       <canvas class="dsm-chart" id="dsm-chart"></canvas>
+       <div class="dsm-legend" id="dsm-legend"></div>
+       <p class="collect-muted" id="dsm-ep-note" style="margin-top:8px"></p>
+      </div>
+     </div>
+    </div>
+    <div id="dsm-tab-upload" class="dsm-tab" hidden>
+     <div class="dsm-form">
+      
+      <label class="f">Repo trên Hugging Face<input type="text" id="dsm-repo" placeholder="username/ten_dataset" autocomplete="off"></label>
+      <div class="dsm-box" id="dsm-remote">Đang kiểm tra…</div>
+      <label class="dsm-check"><input type="checkbox" id="dsm-private" checked> Private (chỉ bạn thấy)</label>
+      <label class="dsm-check" id="dsm-update-wrap" hidden><input type="checkbox" id="dsm-update"> Cập nhật repo đã có (bổ sung / ghi đè file cùng tên)</label>
+      <div class="dsm-row"><button class="dsm-btn primary" id="dsm-upload-go" type="button">Upload</button><span class="collect-muted" id="dsm-upload-msg"></span></div>
+      <p class="collect-muted">Upload chạy nền và lưu tiến độ trong thư mục dataset: bấm Dừng bất cứ lúc nào, lần sau bấm "Tiếp tục upload" sẽ làm tiếp từ chỗ dừng. Tag phiên bản LeRobot luôn được gắn vào bản mới nhất.</p>
+     </div>
+    </div>
+    <div id="dsm-tab-merge" class="dsm-tab" hidden>
+     <div class="dsm-form" style="max-width:none">
+      <div class="collect-muted">Chỉ hiện các dataset cùng FPS và cùng camera với dataset đang chọn. Các dataset gốc giữ nguyên; kết quả là một dataset mới.</div>
+      <div class="dsm-merge-list" id="dsm-merge-list"></div>
+      <label class="f" style="max-width:420px">Tên dataset mới<input type="text" id="dsm-merge-name" autocomplete="off"></label>
+      <div class="dsm-row"><button class="dsm-btn primary" id="dsm-merge-go" type="button">Gộp thành dataset mới</button><span class="collect-muted" id="dsm-merge-msg"></span></div>
+     </div>
+    </div>
+   </div>
+  </section>
+ </div>
+ <footer class="dsm-job" id="dsm-job" hidden><span class="msg" id="dsm-job-msg"></span><span class="dsm-bar" id="dsm-job-bar" hidden><i></i></span><a id="dsm-job-link" target="_blank" rel="noopener" hidden>Mở trên Hugging Face</a><button class="dsm-btn danger" id="dsm-job-stop" type="button" hidden>Dừng</button></footer>
+</div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),dlg=$('collect-dialog'),rootEl=$('dsm-root');
+ const visible=()=>dlg.open&&(!window.skynexCollect||window.skynexCollect.current()==='datasets');
+ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const COLORS=['#68d6c1','#f2b84b','#ff7a7a','#8fb3ff','#c18cff','#9be07a'];
+ let pendingOpen=null,list=[],sel=null,eps=null,epIndex=0,data=null,user='',job=null,timer=null,remoteTimer=null,marked=new Set(),hidden=new Set(),loadedOnce=false,pendingSelect=null;
+ async function call(url,body){const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(r.status===404)throw new Error('SkyNex đang chạy bản cũ chưa có chức năng này. Hãy tắt SkyNex rồi mở lại.');if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+ const q=root=>'root='+encodeURIComponent(root);
+ const kind=d=>d.sim_problem?(d.cameras.some(c=>c.startsWith('cam_'))?'real':'other'):'sim';
+ const shortName=d=>d.repo.startsWith('local/')?d.repo.slice(6):d.repo;
+ function setTab(t){rootEl.querySelectorAll('.dsm-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['preview','upload','merge'].forEach(x=>$('dsm-tab-'+x).hidden=x!==t);if(t!=='preview')pause();if(t==='upload')checkRemote();if(t==='merge')renderMerge()}
+ // ---------------------------------------------------------------- list
+ async function load(refresh){try{const r=await call('/api/datasets'+(refresh?'?refresh=1':''));list=r.datasets||[];showJob(r.job);loadedOnce=true;renderList();
+   if(pendingSelect){const p=pendingSelect;pendingSelect=null;const d=list.find(x=>x.root===p.root)||(p.latest?list.find(x=>x.root===p.latest):null);if(d){select(d.root,p.tab)}}
+   else if(sel&&!list.find(x=>x.root===sel.root)){sel=null;$('dsm-detail').hidden=true;$('dsm-empty').hidden=false}
+  }catch(e){$('dsm-list').innerHTML='<p class="collect-muted">'+esc(e.message)+'</p>'}}
+ function renderList(){const f=$('dsm-filter').value.trim().toLowerCase();const items=list.filter(d=>!f||d.repo.toLowerCase().includes(f)||(d.task||'').toLowerCase().includes(f));
+  const groups=[['sim','Từ simulator'],['real','Từ robot thật'],['other','Khác']];let h='';
+  for(const [k,label] of groups){const g=items.filter(d=>kind(d)===k);if(!g.length)continue;h+='<div class="dsm-group">'+label+' · '+g.length+'</div>';
+   h+=g.map(d=>'<button type="button" class="dsm-item'+(sel&&sel.root===d.root?' on':'')+'" data-root="'+esc(d.root)+'"><b>'+esc(shortName(d))+'</b><small>'+d.episodes+' episode · '+esc(d.fps)+' fps · '+(d.size_mb>=1000?(d.size_mb/1000).toFixed(1)+' GB':d.size_mb+' MB')+'</small><small>'+(d.upload&&d.upload.started?'<span class="dsm-tag warn">upload dở</span>':'')+'<span class="dsm-tag '+k+'">'+(k==='sim'?'simulator':k==='real'?'robot thật':'khác')+'</span>'+esc(d.cameras.join(', '))+'</small></button>').join('')}
+  $('dsm-list').innerHTML=h||'<p class="collect-muted">Không có dataset nào'+(f?' khớp':'')+'.</p>';
+  $('dsm-list').querySelectorAll('.dsm-item').forEach(b=>b.addEventListener('click',()=>select(b.dataset.root)))}
+ async function select(root,tab){const d=list.find(x=>x.root===root);if(!d)return;sel=d;marked.clear();renderList();$('dsm-empty').hidden=true;$('dsm-detail').hidden=false;
+  $('dsm-continue').disabled=!!d.sim_problem;$('dsm-continue').title=d.sim_problem?'Simulator không ghi tiếp vào dataset này được: '+d.sim_problem:'Mở tab Thu dữ liệu với dataset này; episode mới ghi nối tiếp sau '+d.episodes+' episode hiện có';
+  $('dsm-name').textContent=d.repo;$('dsm-meta').textContent=d.episodes+' episode · '+d.frames+' frame · '+d.fps+' fps · '+d.cameras.join(', ')+' · '+(d.robot_type||'')+' · '+d.root;
+  $('dsm-repo').dataset.edited='';$('dsm-repo').value=suggestRepo(d);$('dsm-clean-name').value=shortName(d).split('/').pop()+'_clean';$('dsm-merge-name').value=shortName(d).split('/').pop()+'_merged';
+  setTab(tab||'preview');$('dsm-eps').innerHTML='<p class="collect-muted">Đang đọc…</p>';$('dsm-videos').innerHTML='';data=null;drawChart();
+  try{eps=await call('/api/dataset-episodes?'+q(root));if(sel!==d)return;renderEps();if(eps.episodes.length)openEpisode(eps.episodes[0].index);else{$('dsm-eps').innerHTML='<p class="collect-muted">Dataset chưa có episode.</p>'}}catch(e){$('dsm-eps').innerHTML='<p class="collect-muted">'+esc(e.message)+'</p>'}}
+ function suggestRepo(d){const name=d.repo.split('/').pop();if(!d.repo.startsWith('local/'))return d.repo;return user?user+'/'+name:name}
+ // ---------------------------------------------------------------- episodes + player
+ function renderEps(){$('dsm-eps').innerHTML=eps.episodes.map(e=>'<label class="dsm-ep'+(e.index===epIndex?' on':'')+(marked.has(e.index)?' del':'')+'" data-ep="'+e.index+'"><span>#'+e.index+' · '+e.seconds.toFixed(1)+' s</span><input type="checkbox" data-del="'+e.index+'"'+(marked.has(e.index)?' checked':'')+' aria-label="Đánh dấu xoá episode '+e.index+'"></label>').join('');
+  $('dsm-eps').querySelectorAll('.dsm-ep').forEach(el=>el.addEventListener('click',ev=>{if(ev.target.tagName==='INPUT')return;ev.preventDefault();openEpisode(Number(el.dataset.ep))}));
+  $('dsm-eps').querySelectorAll('input[data-del]').forEach(c=>c.addEventListener('change',()=>{const i=Number(c.dataset.del);c.checked?marked.add(i):marked.delete(i);renderEps()}));
+  $('dsm-clean').hidden=!marked.size;$('dsm-clean-count').textContent=marked.size;$('dsm-clean-list').textContent=[...marked].sort((a,b)=>a-b).map(i=>'#'+i).join(', ');updateButtons()}
+ const vids=()=>[...$('dsm-videos').querySelectorAll('video')];
+ function cur(){return eps&&eps.episodes.find(e=>e.index===epIndex)}
+ async function openEpisode(i){pause();epIndex=i;renderEps();const e=cur();if(!e)return;
+  $('dsm-videos').innerHTML=Object.entries(e.videos).map(([cam,v])=>'<div class="dsm-cam"><video muted playsinline preload="auto" data-from="'+v.from+'" data-to="'+v.to+'" src="/api/dataset-video?'+q(sel.root)+'&path='+encodeURIComponent(v.path)+'#t='+v.from+'"></video><em>'+esc(cam)+'</em></div>').join('')||'<p class="collect-muted">Dataset này không có video.</p>';
+  const vs=vids();vs.forEach(v=>{v.playbackRate=Number($('dsm-rate').value);v.addEventListener('loadedmetadata',()=>{if(Math.abs(v.currentTime-Number(v.dataset.from))>0.05)v.currentTime=Number(v.dataset.from)});v.addEventListener('error',()=>{$('dsm-ep-note').textContent='Trình duyệt không phát được video này (mã hoá '+(eps.dataset?.version||'')+' AV1). Dùng Chrome/Edge bản mới.'})});
+  if(vs[0])vs[0].addEventListener('timeupdate',sync);
+  $('dsm-ep-note').textContent='Episode '+e.index+': '+e.length+' frame ở '+eps.fps+' fps = '+e.seconds.toFixed(2)+' s. Ở tốc độ 1× video phải chạy đúng như lúc bạn điều khiển; nếu thấy nhanh hơn, episode đó được ghi khi máy không chạy kịp '+eps.fps+' fps.'+(e.tasks.length?' Task: '+e.tasks.join(' | '):'');
+  data=null;drawChart();updateTime(0);
+  try{const r=await call('/api/dataset-episode?'+q(sel.root)+'&ep='+i);if(epIndex===i){data=r;renderLegend();drawChart()}}catch(err){$('dsm-ep-note').textContent=err.message}}
+ function t(){const v=vids()[0];return v?Math.max(0,v.currentTime-Number(v.dataset.from)):0}
+ function dur(){const e=cur();return e?e.seconds:0}
+ function sync(){const tt=t();const vs=vids();if(vs[0]&&vs[0].currentTime>=Number(vs[0].dataset.to)-0.02){pause();seek(dur());return}
+  vs.slice(1).forEach(v=>{const want=Number(v.dataset.from)+tt;if(Math.abs(v.currentTime-want)>0.12)v.currentTime=want});updateTime(tt);drawChart()}
+ function updateTime(tt){$('dsm-time').textContent=tt.toFixed(1)+' / '+dur().toFixed(1)+' s';$('dsm-seek').value=dur()?Math.round(1000*tt/dur()):0}
+ function seek(tt){tt=Math.max(0,Math.min(dur(),tt));vids().forEach(v=>v.currentTime=Number(v.dataset.from)+tt);updateTime(tt);drawChart()}
+ function play(){const vs=vids();if(!vs.length)return;if(t()>=dur()-0.05)seek(0);vs.forEach(v=>v.play().catch(()=>{}));$('dsm-play').textContent='❚❚';raf()}
+ function pause(){vids().forEach(v=>v.pause());$('dsm-play').textContent='▶'}
+ function raf(){const vs=vids();if(vs[0]&&!vs[0].paused){updateTime(t());drawChart();requestAnimationFrame(raf)}}
+ $('dsm-play').addEventListener('click',()=>{const v=vids()[0];v&&!v.paused?pause():play()});
+ $('dsm-seek').addEventListener('input',e=>{pause();seek(dur()*Number(e.target.value)/1000)});
+ $('dsm-rate').addEventListener('change',e=>vids().forEach(v=>v.playbackRate=Number(e.target.value)));
+ function renderLegend(){$('dsm-legend').innerHTML=(data?data.names:[]).map((n,i)=>'<label><input type="checkbox" data-j="'+i+'"'+(hidden.has(i)?'':' checked')+'><i style="background:'+COLORS[i%6]+'"></i>'+esc(n)+'</label>').join('')+'<span class="collect-muted" style="align-self:center">— nét liền: state (follower) · nét đứt: action (leader)</span>';
+  $('dsm-legend').querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>{const j=Number(c.dataset.j);c.checked?hidden.delete(j):hidden.add(j);drawChart()}))}
+ function drawChart(){const c=$('dsm-chart'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,r.width,r.height);
+  const W=r.width,H=r.height,L=38,R=8,T=8,B=20;g.font='11px sans-serif';g.fillStyle='#7f8ea3';
+  if(!data||!data.t.length){g.fillText(sel?'Đang tải dữ liệu khớp…':'',L,H/2);return}
+  let lo=Infinity,hi=-Infinity;data.names.forEach((_,j)=>{if(hidden.has(j))return;for(const row of data.state){lo=Math.min(lo,row[j]);hi=Math.max(hi,row[j])}for(const row of data.action){lo=Math.min(lo,row[j]);hi=Math.max(hi,row[j])}});
+  if(!isFinite(lo)){lo=-1;hi=1}if(hi-lo<1){hi+=1;lo-=1}const pad=(hi-lo)*0.06;lo-=pad;hi+=pad;const tmax=Math.max(dur(),data.t[data.t.length-1]||1);
+  const X=v=>L+(W-L-R)*v/tmax,Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  g.strokeStyle='#1d2b40';g.lineWidth=1;for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(v.toFixed(0),4,y+4)}
+  for(let s=0;s<=tmax;s+=Math.max(1,Math.ceil(tmax/10))){g.fillText(s+'s',X(s)-6,H-5)}
+  data.names.forEach((_,j)=>{if(hidden.has(j))return;[['state',[]],['action',[5,4]]].forEach(([key,dash])=>{g.setLineDash(dash);g.strokeStyle=COLORS[j%6];g.globalAlpha=key==='state'?0.95:0.7;g.lineWidth=1.4;g.beginPath();data[key].forEach((row,i)=>{const x=X(data.t[i]),y=Y(row[j]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()})});
+  g.setLineDash([]);g.globalAlpha=1;const x=X(t());g.strokeStyle='#ffffffb0';g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke()}
+ window.addEventListener('resize',()=>{if(dlg.open)drawChart()});
+ // ---------------------------------------------------------------- delete episodes
+ $('dsm-clean-clear').addEventListener('click',()=>{marked.clear();renderEps()});
+ $('dsm-clean-go').addEventListener('click',async()=>{if(!sel||!marked.size)return;const name=$('dsm-clean-name').value.trim();
+  if(!confirm('Tạo dataset mới "'+name+'" từ '+sel.repo+' nhưng bỏ '+marked.size+' episode ('+[...marked].sort((a,b)=>a-b).join(', ')+')? Dataset gốc không bị thay đổi.'))return;
+  try{showJob(await call('/api/dataset-delete-episodes',{root:sel.root,episodes:[...marked],name}));pendingSelect={root:null};poll()}catch(e){alert(e.message)}});
+ // ---------------------------------------------------------------- upload
+ $('dsm-repo').addEventListener('input',()=>{$('dsm-repo').dataset.edited='1';clearTimeout(remoteTimer);remoteTimer=setTimeout(checkRemote,600)});
+ let remote=null;
+ async function checkRemote(){if(!sel)return;const repo=$('dsm-repo').value.trim(),box=$('dsm-remote');box.textContent='Đang kiểm tra trên Hugging Face…';
+  try{remote=await call('/api/dataset-remote?'+q(sel.root)+'&repo='+encodeURIComponent(repo))}catch(e){box.textContent=e.message;return}
+  if(remote.logged_in&&!user){user=remote.user}
+  if(remote.logged_in&&!$('dsm-repo').dataset.edited&&!repo.includes('/')){$('dsm-repo').value=suggestRepo(sel)}
+  const up=remote.upload||{};let h='';
+  if(!remote.logged_in)h='<span class="bad">Chưa đăng nhập Hugging Face.</span> <a href="#" class="dsm-hf-login">Đăng nhập</a> (nút 🤗 ở góc phải trên).';
+  else if(!/^[A-Za-z0-9][\w.-]*\/[A-Za-z0-9][\w.-]*$/.test(repo))h='<span class="bad">Nhập repo dạng username/ten_dataset.</span>';
+  else if(!remote.exists)h='Chưa có <b>'+esc(repo)+'</b> trên Hugging Face → sẽ tạo mới với <b>'+remote.local_episodes+'</b> episode.';
+  else{const diff=remote.episodes==null?'':(remote.episodes===remote.local_episodes?' · <span class="good">trùng số episode với máy</span>':' · máy có <b>'+remote.local_episodes+'</b> episode → <span class="bad">khác bản trên HF</span>');
+   h='Đã có <b>'+esc(repo)+'</b> trên Hugging Face ('+(remote.private?'private':'public')+'): <b>'+(remote.episodes??'?')+'</b> episode'+diff+'.'}
+  if(up.started&&up.total)h+='<br>Lần upload trước của dataset này đã xong <b>'+up.committed+'/'+up.total+'</b> file'+(up.committed<up.total?' → bấm <b>Tiếp tục upload</b> để làm tiếp.':'.');
+  box.innerHTML=h;$('dsm-update-wrap').hidden=!remote.exists;$('dsm-private').disabled=!!remote.exists;if(remote.exists)$('dsm-private').checked=!!remote.private;
+  $('dsm-upload-go').textContent=up.started&&up.total&&up.committed<up.total?'Tiếp tục upload':remote.exists?'Cập nhật lên Hugging Face':'Upload';updateButtons()}
+ function updateButtons(){const running=job&&job.state==='running';$('dsm-upload-go').disabled=!!running||!remote||!remote.logged_in||!sel||!sel.episodes||(remote.exists&&!$('dsm-update').checked&&!(remote.upload&&remote.upload.started));
+  $('dsm-merge-go').disabled=!!running||mergeRoots().length<2;$('dsm-clean-go').disabled=!!running}
+ $('dsm-update').addEventListener('change',updateButtons);
+ $('dsm-upload-go').addEventListener('click',async()=>{$('dsm-upload-msg').textContent='';try{showJob(await call('/api/dataset-upload',{root:sel.root,repo:$('dsm-repo').value.trim(),private:$('dsm-private').checked,update:$('dsm-update').checked}));poll()}catch(e){$('dsm-upload-msg').textContent=e.message}});
+ async function account(){try{const s=await call('/api/collect-status');const a=s.account||{};user=a.logged_in?a.user:'';return s}catch(e){return null}}
+ rootEl.addEventListener('click',e=>{const a=e.target.closest('.dsm-hf-login');if(a){e.preventDefault();window.skynexHfLogin&&window.skynexHfLogin()}});
+ window.addEventListener('skynex-hf-account',async()=>{await account();if(sel){if(!$('dsm-repo').dataset.edited)$('dsm-repo').value=suggestRepo(sel);checkRemote()}});
+ // ---------------------------------------------------------------- merge
+ function compatible(d){return sel&&d.fps===sel.fps&&d.cameras.join()===sel.cameras.join()&&d.episodes>0}
+ function renderMerge(){const items=list.filter(compatible);$('dsm-merge-list').innerHTML=items.map(d=>'<label><input type="checkbox" data-root="'+esc(d.root)+'"'+(d.root===sel.root?' checked':'')+'><span><b>'+esc(d.repo)+'</b> · '+d.episodes+' episode · '+(d.size_mb>=1000?(d.size_mb/1000).toFixed(1)+' GB':d.size_mb+' MB')+'</span></label>').join('');
+  $('dsm-merge-list').querySelectorAll('input').forEach(c=>c.addEventListener('change',mergeSummary));mergeSummary()}
+ const mergeRoots=()=>[...$('dsm-merge-list').querySelectorAll('input:checked')].map(c=>c.dataset.root);
+ function mergeSummary(){const roots=mergeRoots(),n=list.filter(d=>roots.includes(d.root)).reduce((a,d)=>a+d.episodes,0);$('dsm-merge-msg').textContent=roots.length<2?'Chọn ít nhất 2 dataset.':roots.length+' dataset → '+n+' episode';updateButtons()}
+ $('dsm-merge-go').addEventListener('click',async()=>{try{showJob(await call('/api/dataset-merge',{roots:mergeRoots(),name:$('dsm-merge-name').value.trim()}));pendingSelect={root:null};poll()}catch(e){$('dsm-merge-msg').textContent=e.message}});
+ // ---------------------------------------------------------------- job bar
+ let lastJob=0;
+ function showJob(j){if(!j)return;const prev=job;job=j;const bar=$('dsm-job');bar.hidden=j.state==='idle';bar.className='dsm-job'+(j.state==='error'?' err':j.state==='done'?' ok':'');
+  const p=j.progress;let msg=j.message||'';if(j.kind==='upload'&&p&&p.total&&j.state==='running')msg+=' · '+p.committed+'/'+p.total+' file';$('dsm-job-msg').textContent=msg;
+  $('dsm-job-bar').hidden=!(j.kind==='upload'&&p&&p.total);if(p&&p.total)$('dsm-job-bar').firstChild.style.width=(100*p.committed/p.total).toFixed(1)+'%';
+  $('dsm-job-stop').hidden=j.state!=='running';$('dsm-job-link').hidden=!j.url;if(j.url)$('dsm-job-link').href=j.url;
+  if(prev&&prev.state==='running'&&j.state!=='running'&&j.id===prev.id){const out=(j.kind==='merge'||j.kind==='delete')&&j.state==='done'?j.root:null;if(out)pendingSelect={root:out};load(true);if(sel&&j.kind==='upload')checkRemote()}
+  updateButtons()}
+ async function poll(){clearTimeout(timer);if(!visible())return;try{showJob(await call('/api/dataset-job'))}catch(e){}timer=setTimeout(poll,job&&job.state==='running'?1000:5000)}
+ $('dsm-job-stop').addEventListener('click',async()=>{if(job&&job.kind!=='upload'&&!confirm('Dừng tác vụ? Bản sao đang tạo dở sẽ bị xoá.'))return;try{showJob(await call('/api/dataset-job-stop',{}))}catch(e){alert(e.message)}});
+ // ---------------------------------------------------------------- open / close
+ rootEl.querySelectorAll('.dsm-tabs button[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+ $('dsm-continue').addEventListener('click',()=>{if(sel&&!sel.sim_problem&&window.skynexCollect)window.skynexCollect.continueDataset(sel.root)});
+ $('dsm-to-upload').addEventListener('click',()=>setTab('upload'));
+ $('dsm-filter').addEventListener('input',renderList);$('dsm-refresh').addEventListener('click',()=>load(true));
+ dlg.addEventListener('close',()=>{pause();clearTimeout(timer)});
+ window.addEventListener('skynex-collect-tab',e=>{if(e.detail==='datasets'){if(!loadedOnce)open();else{load(false);poll()}}else{pause();clearTimeout(timer)}});
+ async function open(root,tab){if(window.skynexCollect&&window.skynexCollect.current()!=='datasets'){pendingOpen={root,tab};window.skynexCollect.open('datasets');return}if(!dlg.open)dlg.showModal();if(pendingOpen){root=root||pendingOpen.root;tab=tab||pendingOpen.tab;pendingOpen=null}const s=await account();let latest=null;if(s&&s.launch&&s.launch.root)latest=s.launch.root;
+  pendingSelect=root||latest?{root:root||latest,tab}:null;await load(!loadedOnce);poll()}
+ window.skynexDatasets={open};
+})();
+</script>
