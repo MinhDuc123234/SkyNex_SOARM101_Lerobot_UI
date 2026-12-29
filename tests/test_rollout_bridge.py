@@ -53,6 +53,31 @@ class RolloutBridgeTests(unittest.TestCase):
         self.frame();robot=FakeRobot()
         self.assertFalse(self.run_bridge(robot,Policy(block=self.stop.set)))
         self.assertEqual(robot.actions,[])
+    def test_pause_discards_inflight_action_and_resume_reobserves(self):
+        self.frame();robot=FakeRobot();pause=threading.Event();entered=threading.Event()
+        class PauseOnce(Policy):
+            def __init__(self):
+                super().__init__();self.calls=0;self.resets=0
+            def reset(self):self.resets+=1
+            def select_action(self,obs):
+                self.calls+=1
+                if self.calls==1:pause.set();entered.set()
+                return super().select_action(obs)
+        policy=PauseOnce()
+        def resume():
+            self.assertTrue(entered.wait(2))
+            time.sleep(.12)
+            self.assertEqual(robot.actions,[])
+            if not self.frames.empty():self.frames.get_nowait()
+            self.frame()
+            pause.clear()
+        thread=threading.Thread(target=resume);thread.start()
+        self.assertTrue(run_rollout(robot,self.config,self.cameras,policy,Pipeline(),Pipeline(),'',30,.15,
+                                    self.frames,self.stop,lambda **event:self.events.append(event),KEYS,pause=pause))
+        thread.join()
+        self.assertGreaterEqual(policy.resets,1)
+        self.assertGreaterEqual(policy.calls,2)
+        self.assertTrue(any(e.get('state')=='paused' for e in self.events))
     def test_missing_or_stale_camera_does_not_send(self):
         for image,age in (({},0),({'head':self.image},5)):
             with self.subTest(age=age):

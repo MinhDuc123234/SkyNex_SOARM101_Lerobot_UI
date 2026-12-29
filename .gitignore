@@ -13,7 +13,11 @@ portable_extras/
 stimulate/stimulate/collect_ui_settings.json
 *.log
 
+# Scene file written again at every simulator start (contains this machine's paths)
+stimulate/stimulate/so101/_merged_so101_halogen_left.xml
+
 # Archives and backups
+cap_nhat_sao_luu/
 *.zip
 *.zip.part
 SkyNex_mang_di_*/

@@ -1066,12 +1066,15 @@ class App(tk.Tk):
                         ("<Key-p>", self.k_pause), ("<Escape>", self.k_stop)):
             self.bind(key, fn)
 
-        # camera tiles = exactly what goes into the dataset
+        # Preview overlays are display-only; last_imgs stays raw.
         strip = ttk.Frame(left)
         strip.grid(row=1, column=0, sticky="ew")
+        self.camera_strip = strip
         th = 168
         tw = int(round(th * self.cam_w / self.cam_h))
         self.tile_size = (tw, th)
+        self.camera_windows = {}
+        self.rotated_views = set()
         self.tiles = {}
         for n in self.camrig.names:
             f = ttk.Frame(strip, padding=2)
@@ -1081,6 +1084,10 @@ class App(tk.Tk):
             item = cv.create_image(0, 0, anchor="nw")
             cv.create_text(6, 4, anchor="nw", text=f"observation.images.{n}", fill="#dddddd", font=("Consolas", 9))
             self.tiles[n] = (cv, item)
+            cv.configure(cursor="hand2")
+            cv.bind("<Enter>", lambda e: e.widget.configure(highlightbackground="#35d5bd"))
+            cv.bind("<Leave>", lambda e: e.widget.configure(highlightbackground="#303030"))
+            cv.bind("<Button-1>", lambda e, camera=n: self.open_camera(camera))
 
         right = ttk.Frame(self, padding=6)
         right.grid(row=0, column=1, sticky="ns")
@@ -1092,6 +1099,7 @@ class App(tk.Tk):
         self.build_mapping_tab(nb)
         self.build_scene_tab(nb)
         lf = ttk.LabelFrame(right, text="Log", padding=4)
+        self.log_panel = lf
         lf.grid(row=1, column=0, sticky="nsew", pady=(6, 0))
         lf.rowconfigure(0, weight=1)
         lf.columnconfigure(0, weight=1)
@@ -1735,23 +1743,84 @@ class App(tk.Tk):
             self.gl = GLView(self.w.model, ui.MAX_W, ui.MAX_H)
         return self.gl
 
+    def camera_preview(self, camera, raw):
+        if camera == "top":
+            view = getattr(self, "_vision_window", None)
+            if view is not None and view.overlay is not None and time.monotonic() - view.updated < 1.5:
+                return view.overlay
+        return raw[::-1, ::-1].copy() if camera in self.rotated_views else raw
+
+    def open_camera(self, camera):
+        existing = self.camera_windows.get(camera)
+        if existing is not None and existing.winfo_exists():
+            existing.deiconify()
+            existing.lift()
+            return
+        win = self.camera_windows[camera] = tk.Toplevel(self)
+        win.title("SkyNex | " + camera.title())
+        win.configure(bg="#101820")
+        win.geometry("640x518")
+        win.minsize(280, 220)
+        row = tk.Frame(win, bg="#101820")
+        row.pack(fill="x")
+        tk.Label(row, text=camera.title(), bg="#101820", fg="white", padx=12).pack(side="left")
+        def rotate():
+            self.rotated_views.symmetric_difference_update({camera})
+            view = getattr(self, "_vision_window", None)
+            if camera == "top" and view is not None:
+                view.overlay = None
+        tk.Button(row, text="Rotate 180\u00b0", command=rotate, bg="#115e59", fg="white",
+                  relief="flat", padx=10).pack(side="right", padx=6, pady=4)
+        canvas = tk.Canvas(win, bg="black", highlightthickness=0)
+        canvas.pack(fill="both", expand=True)
+        image = canvas.create_image(0, 0, anchor="center")
+        def leave(event=None):
+            self.camera_windows.pop(camera, None)
+            win.destroy()
+            return "break"
+        win.bind("<Escape>", leave)
+        win.protocol("WM_DELETE_WINDOW", leave)
+        def refresh():
+            raw = self.last_imgs.get(camera)
+            w, h = canvas.winfo_width(), canvas.winfo_height()
+            if raw is not None and min(w, h) > 1:
+                frame = self.camera_preview(camera, raw)
+                fh, fw = frame.shape[:2]
+                scale = min(w / fw, h / fh)
+                size = (max(1, round(fw * scale)), max(1, round(fh * scale)))
+                canvas.photo = to_photo(frame, getattr(canvas, "photo", None), size)
+                canvas.coords(image, w // 2, h // 2)
+                canvas.itemconfig(image, image=canvas.photo)
+            win.after(80, refresh)
+        refresh()
+
     def render_display(self):
         if self.session.recording and self.tick_n % 2:  # keep the recording cadence: 3D window at half rate while recording
             return
-        now = time.time()
-        want = (int(np.clip(self.canvas.winfo_width(), 200, ui.MAX_W)), int(np.clip(self.canvas.winfo_height(), 200, ui.MAX_H)))
-        if want != self._want:
-            self._want, self._want_t = want, now
-        if self.rsize == (0, 0) or (want != self.rsize and now - self._want_t > 0.25):  # window resized (debounced)
-            self.rsize = want
-            self.photo = None
-        px = self.get_gl().render(self.w.data, self.cam, self.opt, *self.rsize)
+        publish = getattr(self, '_publish_ui_frame', None)
+        web_minimized = publish is not None and self.state() in ('iconic', 'withdrawn')
+        if web_minimized and getattr(self, '_web_render_size', None):
+            render_size = self._web_render_size
+        else:
+            now = time.time()
+            want = (int(np.clip(self.canvas.winfo_width(), 200, ui.MAX_W)), int(np.clip(self.canvas.winfo_height(), 200, ui.MAX_H)))
+            if want != self._want:
+                self._want, self._want_t = want, now
+            if self.rsize == (0, 0) or (want != self.rsize and now - self._want_t > 0.25):  # window resized (debounced)
+                self.rsize = want
+                self.photo = None
+            render_size = self.rsize
+        px = self.get_gl().render(self.w.data, self.cam, self.opt, *render_size)
+        if publish is not None:
+            publish(px)
+        if web_minimized:
+            return
         self.photo = to_photo(px, self.photo)
         self.canvas.itemconfig(self._img_item, image=self.photo)
         for n, im in self.last_imgs.items():
             if n in self.tiles and self.tick_n % 3 == 0:
                 cv, item = self.tiles[n]
-                self.tile_photo[n] = to_photo(im, self.tile_photo.get(n), self.tile_size)
+                self.tile_photo[n] = to_photo(self.camera_preview(n, im), self.tile_photo.get(n), self.tile_size)
                 cv.itemconfig(item, image=self.tile_photo[n])
 
     BANNER = {Session.IDLE: "#c7c7cc", Session.REC: "#ff3b30", Session.PAUSED: "#ff9f0a", Session.RESET: "#64a8ff",

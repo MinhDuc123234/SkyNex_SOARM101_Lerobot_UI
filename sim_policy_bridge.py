@@ -33,7 +33,12 @@ class PolicyLink:
         self.clients = 0
         self.want = 0.0                # last time a client asked for an observation
         self.reset_request = False     # 'reset the scene before the run' (done in the Tk thread)
+        self.setup_request = None      # joint mapping and start pose of the run (applied in the Tk thread)
+        self.arm_reset_request = False
+        self.arm_reset_done = threading.Event()
+        self.arm_reset_error = None
         self.run_info = {}
+        self.rest_pose = None
         self.sent = 0
         self.fps_report = (time.perf_counter(), 0, 0.0)
         self.server = None
@@ -79,7 +84,8 @@ class PolicyLink:
             threading.Thread(target=self._serve, args=(conn,), daemon=True).start()
 
     def _serve(self, conn):
-        f = conn.makefile('rwb', buffering=0)
+        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        f = conn.makefile('rb')
         authed = False
         try:
             for line in f:
@@ -94,7 +100,7 @@ class PolicyLink:
                     with self.lock:
                         self.clients += 1
                 reply = self._handle(msg)
-                f.write((json.dumps(reply) + '\n').encode())
+                conn.sendall((json.dumps(reply) + '\n').encode())
         except OSError:
             pass
         finally:
@@ -115,9 +121,16 @@ class PolicyLink:
             with self.lock:
                 self.cams = cams
                 self.run_info = {'model': str(msg.get('model', ''))[:120]}
-                self.reset_request = bool(msg.get('reset'))
+                # The control and observation sockets both say hello. Only
+                # the first can request reset; the second must not cancel it.
+                if msg.get('reset'):
+                    self.reset_request = True
+                    self.snapshot = None
+                if 'mapping' in msg:  # control connection only
+                    self.setup_request = {'mapping': str(msg.get('mapping') or ''), 'start_pose': msg.get('start_pose')}
+                    self.snapshot = None  # the first observation must show the start pose
                 self.want = time.perf_counter()
-            return {'ok': True}
+            return {'ok': True, 'rest_pose': self.rest_pose}
         if op == 'obs':
             after = int(msg.get('after', 0))
             deadline = time.perf_counter() + 2.0
@@ -132,6 +145,17 @@ class PolicyLink:
             seq, t, state, images = snap
             return {'ok': True, 'seq': seq, 't': t, 'state': state,
                     'images': {k: encode_jpeg(v) for k, v in images.items()}}
+        if op == 'reset_arm':
+            with self.lock:
+                self.action = None
+                self.arm_reset_error = None
+                self.arm_reset_done.clear()
+                self.arm_reset_request = True
+            if not self.arm_reset_done.wait(10.0):
+                return {'ok': False, 'error': 'Simulator did not complete the arm reset.'}
+            with self.lock:
+                error = self.arm_reset_error
+            return {'ok': False, 'error': error} if error else {'ok': True}
         if op == 'act':
             action = msg.get('action')
             if not isinstance(action, list) or len(action) != 6:
@@ -176,7 +200,9 @@ class SimClient:
     def __init__(self, port, token, timeout=5.0):
         self.sock = socket.create_connection(('127.0.0.1', int(port)), timeout=timeout)
         self.sock.settimeout(timeout)
-        self.f = self.sock.makefile('rwb', buffering=0)
+        self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        # Buffered: an unbuffered readline() makes one system call per byte, about a second for every set of images.
+        self.f = self.sock.makefile('rb')
         self.token = token
         self.first = True
 
@@ -184,7 +210,7 @@ class SimClient:
         if self.first:
             msg['token'] = self.token
             self.first = False
-        self.f.write((json.dumps(msg) + '\n').encode())
+        self.sock.sendall((json.dumps(msg) + '\n').encode())
         line = self.f.readline()
         if not line:
             raise ConnectionError('Simulator đã đóng kết nối.')

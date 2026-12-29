@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'studio_data_windows'
 UV_PY312 = Path(os.environ.get('APPDATA', '')) / 'uv' / 'python' / 'cpython-3.12-windows-x86_64-none'
-TOP_SKIP = {'studio_data', 'studio_data_windows', 'stimulate.zip', 'runtime', 'portable_extras', '.git',
+TOP_SKIP = {'studio_data', 'studio_data_windows', 'stimulate.zip', 'runtime', 'portable_extras', '.git', 'cap_nhat_sao_luu',
             '__pycache__', '.pytest_cache'}
 NAME_SKIP = {'__pycache__', '.pytest_cache'}
 SUFFIX_SKIP = {'.bak', '.pyc.tmp', '.log'}

@@ -5,14 +5,14 @@
  `;document.head.append(css);
  window.createInferenceSettings=anchor=>{
   const panel=document.createElement('details');panel.className='advanced-settings';
-  panel.innerHTML=`<summary>Cài đặt khác</summary><div class="advanced-content"><p class="advanced-note">Cấu hình dùng cho phiên này, không sửa file model. Camera có thể không đạt đúng thông số yêu cầu.</p><div class="advanced-subtitle">THIẾT BỊ VÀ NHỊP CHẠY</div><div class="advanced-grid"><label class="advanced-field advanced-wide">Thiết bị xử lý<select data-field="device"><option value="">Đang nhận diện…</option></select><small data-hint="devices">CPU hoặc GPU khả dụng trong môi trường chạy.</small></label><label class="advanced-field">Nhịp điều khiển (FPS)<input data-field="fps" type="number" min="1" max="60" step="1" value="30"></label><label class="advanced-field">Giới hạn mỗi lệnh<input data-field="limit" type="number" min="0.1" max="180" step="0.1" placeholder="Không giới hạn"><small>Độ với khớp; đơn vị 0–100 với tay gắp.</small></label><label class="advanced-field">Tốc độ thu về<input data-field="return_speed" type="number" min="1" max="60" step="1" value="50"><small>Độ/giây; tay gắp: đơn vị/giây.</small></label></div><div data-area="camera"><div class="advanced-subtitle">CAMERA · MỤC TIÊU CHUNG</div><div class="advanced-grid"><label class="advanced-field">Rộng (px)<input data-field="width" type="number" min="160" max="1920" step="1" value="640"></label><label class="advanced-field">Cao (px)<input data-field="height" type="number" min="120" max="1080" step="1" value="480"></label><label class="advanced-field">FPS camera<input data-field="camera_fps" type="number" min="1" max="60" step="1" value="30"></label></div><p class="advanced-note">Chọn thiết bị và xoay/lật tại thẻ camera bên dưới.</p></div><div data-area="act" hidden><div class="advanced-subtitle">ACTION · ACT</div><div class="advanced-grid"><label class="advanced-field">Số bước action<input data-field="steps" type="number" min="1" step="1"><small data-hint="steps"></small></label><label class="advanced-field">Hệ số làm mượt<input data-field="ensemble" type="number" min="-1" max="1" step="0.001" placeholder="Tắt"><small>Để trống để tắt; khi bật cần 1 bước action.</small></label></div></div><p class="advanced-note" data-hint="policy">Đang đọc checkpoint…</p><button class="advanced-reset" type="button">Khôi phục mặc định</button></div>`;
+  panel.innerHTML=`<summary>Cài đặt khác</summary><div class="advanced-content"><p class="advanced-note">Cấu hình dùng cho phiên này, không sửa file model.</p><div class="advanced-subtitle">THIẾT BỊ VÀ NHỊP CHẠY</div><div class="advanced-grid"><label class="advanced-field advanced-wide">Thiết bị xử lý<select data-field="device"><option value="">Đang nhận diện…</option></select><small data-hint="devices">CPU hoặc GPU khả dụng trong môi trường chạy.</small></label><label class="advanced-field">Nhịp điều khiển (FPS)<input data-field="fps" type="number" min="1" max="60" step="1" value="30"></label><label class="advanced-field">Giới hạn mỗi lệnh<input data-field="limit" type="number" min="0.1" max="180" step="0.1" placeholder="Không giới hạn"><small>Độ với khớp; đơn vị 0–100 với tay gắp.</small></label></div><div data-area="act" hidden><div class="advanced-subtitle">ACTION · ACT</div><div class="advanced-grid"><label class="advanced-field">Số bước action<input data-field="steps" type="number" min="1" step="1"><small data-hint="steps"></small></label><label class="advanced-field">Hệ số làm mượt<input data-field="ensemble" type="number" min="-1" max="1" step="0.001" placeholder="Tắt"><small>Để trống để tắt; khi bật cần 1 bước action.</small></label></div></div><p class="advanced-note" data-hint="policy">Đang đọc checkpoint…</p><button class="advanced-reset" type="button">Khôi phục mặc định</button></div>`;
   anchor.append(panel);
   const field=name=>panel.querySelector('[data-field="'+name+'"]'),hint=name=>panel.querySelector('[data-hint="'+name+'"]');
-  for(const name of ['fps','return_speed','width','height','camera_fps','steps'])field(name).required=true;
-  let options=null,devices=null,version=0,loadError='',cameraRoles=null;
+  for(const name of ['fps','steps'])field(name).required=true;
+  let options=null,devices=null,version=0,loadError='';
   async function read(url,body){const response=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const data=await response.json();if(!response.ok)throw Error(data.error||'Không đọc được cài đặt.');return data}
   function setDefaults(){
-   field('fps').value='30';field('limit').value='';field('return_speed').value='50';field('width').value='640';field('height').value='480';field('camera_fps').value='30';
+   field('fps').value='30';field('limit').value='';
    if(devices?.length)field('device').value=(devices.find(d=>d.kind==='gpu')||devices[0]).id;
    if(options?.action_supported){field('steps').value=options.action_steps;field('steps').max=options.chunk_size;field('ensemble').value=options.ensemble??'';hint('steps').textContent='Checkpoint: '+options.action_steps+' bước · tối đa '+options.chunk_size+'.'}
   }
@@ -25,23 +25,21 @@
   return {
    cameraInputs(){return options?.camera_inputs||null},
    async checkpoint(model,path){
-    const current=++version;options=null;cameraRoles=null;loadError='';window.robotStudioStopModelCameras?.();panel.querySelector('[data-area="act"]').hidden=true;hint('policy').textContent='Đang đọc checkpoint…';
+    const current=++version;options=null;loadError='';panel.querySelector('[data-area="act"]').hidden=true;hint('policy').textContent='Đang đọc checkpoint…';
     if(!model||!path){hint('policy').textContent='Chưa chọn checkpoint.';return}
     try{const data=await read('/api/inference-options',{id:model.id,path});if(current!==version)return;
-     cameraRoles=window.robotStudioSetModelCameras(data.camera_inputs,path);options=data;panel.querySelector('[data-area="act"]').hidden=!data.action_supported;hint('policy').textContent=data.action_supported?'Thông số action mặc định lấy từ checkpoint.':'Policy này dùng cài đặt action của checkpoint.';setDefaults()}
+     options=data;panel.querySelector('[data-area="act"]').hidden=!data.action_supported;hint('policy').textContent=data.action_supported?'Thông số action mặc định lấy từ checkpoint.':'Policy này dùng cài đặt action của checkpoint.';setDefaults()}
     catch(e){if(current===version){loadError=e.message;hint('policy').textContent='Không đọc được checkpoint: '+e.message}}
    },
-   values(mode){const sim=mode&&mode.sim;
+   values(){
     if(!devices||!field('device').value)throw Error('Chưa nhận diện được thiết bị xử lý.');
     if(loadError)throw Error('Không đọc được cài đặt checkpoint: '+loadError);
     if(!options)throw Error('Đang đọc cài đặt checkpoint.');
     if(options.robot_compatibility?.status==='incompatible')throw Error('Checkpoint không tương thích định dạng SO-101.');
-    for(const input of panel.querySelectorAll('input'))if((input!==field('steps')||options.action_supported)&&!(sim&&input.closest('[data-area=camera]'))&&!input.checkValidity())throw Error('Kiểm tra lại giá trị trong Cài đặt khác.');
+    for(const input of panel.querySelectorAll('input'))if((input!==field('steps')||options.action_supported)&&!input.checkValidity())throw Error('Kiểm tra lại giá trị trong Cài đặt khác.');
     const steps=options.action_supported?field('steps').valueAsNumber:null,ensemble=options.action_supported&&field('ensemble').value!==''?field('ensemble').valueAsNumber:null;
     if(ensemble!==null&&steps!==1)throw Error('Làm mượt ACT yêu cầu số bước action bằng 1.');
-    if(sim)return {device:field('device').value,fps:field('fps').valueAsNumber,max_relative_target:field('limit').value===''?null:field('limit').valueAsNumber,return_speed:field('return_speed').valueAsNumber,action_steps:steps,ensemble};
-    if(!cameraRoles)throw Error('Chưa đọc được camera của checkpoint.');
-    return {device:field('device').value,fps:field('fps').valueAsNumber,max_relative_target:field('limit').value===''?null:field('limit').valueAsNumber,return_speed:field('return_speed').valueAsNumber,action_steps:steps,ensemble,camera_roles:cameraRoles,camera:{width:field('width').valueAsNumber,height:field('height').valueAsNumber,fps:field('camera_fps').valueAsNumber}};
+    return {device:field('device').value,fps:field('fps').valueAsNumber,max_relative_target:field('limit').value===''?null:field('limit').valueAsNumber,action_steps:steps,ensemble};
    }
   };
  };

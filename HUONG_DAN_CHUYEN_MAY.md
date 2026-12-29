@@ -2,7 +2,7 @@
 
 Có hai cách:
 
-- **Tải từ GitHub rồi cài:** bấm đúp `Cai_dat_SkyNex.cmd`, xem [README.md](README.md) mục 1, cách A.
+- **Tải từ GitHub rồi cài:** bấm đúp `Cai_dat_SkyNex.cmd`, xem [README.md](README.md) mục 1.
   Cần mạng; không mang theo được model, dataset, calibration hay bố trí cảnh của máy cũ.
 - **Gói mang đi (dưới đây):** chứa đủ để chạy mà **không cần cài gì thêm**: mã nguồn, simulator 3D (cảnh MuJoCo
   cùng môi trường Python của nó), môi trường Python của server, một bản Python 3.12, cài đặt, calibration và bố trí cảnh.
@@ -28,8 +28,8 @@ Gói luôn có:
 | `stimulate\` | Cảnh 3D và môi trường Python của simulator (MuJoCo, LeRobot) |
 | `.venv-windows\` | Môi trường Python của server (LeRobot, PyTorch) |
 | `runtime\python312\` | Bản Python 3.12 mà cả hai môi trường dựa vào |
-| `studio_data_windows\` | Thư viện model, cổng COM, calibration robot thật, **bố trí cảnh** đã lưu |
-| `portable_extras\lerobot_calibration\` | Calibration Leader/Follower của LeRobot (sim dùng file này theo Leader id) |
+| `studio_data_windows\` | Thư viện model, calibration, **bố trí cảnh** đã lưu |
+| `portable_extras\lerobot_calibration\` | Calibration LeRobot có trên máy cũ |
 
 Gói không bao giờ có: `studio_data\` (bản WSL cũ), `stimulate.zip`, `__pycache__`, log, file `.bak`.
 Token Hugging Face không nằm trong gói; trên máy mới cần đăng nhập lại.
@@ -43,9 +43,7 @@ Token Hugging Face không nằm trong gói; trên máy mới cần đăng nhập
    - sửa các đường dẫn đã lưu, như model trong thư viện, khi thư mục hoặc tên người dùng khác máy cũ;
    - chép calibration (và dataset nếu có kèm) vào thư mục LeRobot của máy mới. File đã có trên máy mới thì không bị ghi đè.
 3. Đăng nhập Hugging Face bằng nút 🤗 ở góc phải trên.
-4. Cắm Leader và chọn lại cổng COM; máy mới thường đánh số cổng khác.
-   Trong sim: tab **1 Leader** → chọn cổng → nhập đúng **Leader id** cũ → **Connect**.
-5. Robot thật: kiểm tra lại cổng Follower, camera và calibration trong SkyNex.
+4. Các lần sau có bản mới, bấm đúp **`Cap_nhat_SkyNex.cmd`** (cần mạng), không phải đóng gói lại.
 
 ## Nếu gặp lỗi
 
@@ -55,7 +53,5 @@ Token Hugging Face không nằm trong gói; trên máy mới cần đăng nhập
 | Sim rất chậm | Collect Data → mục 03 → chọn *GPU rời (NVIDIA)*; cập nhật driver NVIDIA |
 | Model không chạy được trên GPU | Driver NVIDIA quá cũ so với bản CUDA đi kèm PyTorch: cập nhật driver, hoặc chạy bằng CPU |
 | Model trong thư viện báo không tìm thấy | Lúc đóng gói chưa kèm model: tải lại từ Hugging Face trong SkyNex |
-| Tay 3D lệch so với tay thật | Calibrate lại hoặc *Match rest poses*, xem [README.md](README.md) mục 3 |
 
-Bản Windows này mới được kiểm tra trên máy phát triển.
-Lần đầu chạy trên máy khác, nên thử sim, camera và robot thật trước khi thu dữ liệu nhiều.
+Lần đầu chạy trên máy khác, nên chạy thử GLF-ACT trước khi thu dữ liệu nhiều.

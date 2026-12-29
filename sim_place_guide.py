@@ -65,11 +65,11 @@ class PlaceGuide:
         m = self.measure(data, lamp)
         off, tilt = m['offset_mm'], m['tilt']
         if off <= GOOD_MM and tilt <= TILT_WARN_DEG:
-            colour, verdict = GREEN, 'vào lỗ'
+            colour, verdict = GREEN, 'in hole'
         elif off <= NEAR_MM:
-            colour, verdict = YELLOW, 'gần'
+            colour, verdict = YELLOW, 'near'
         else:
-            colour, verdict = ORANGE, 'chưa trên lỗ'
+            colour, verdict = ORANGE, 'not over hole'
         base, ground = m['base'], m['ground']
         if m['height_mm'] > 1.0:
             _connector(scn, base, ground + [0, 0, 0.0008], 0.0007, LINE)
@@ -77,7 +77,7 @@ class PlaceGuide:
         if off <= RING_RANGE_M * 1000.0:
             centre = np.r_[m['pocket'][:2], self.top + 0.0006]
             _ring(scn, centre, self.radius + 0.0015, 0.0012, colour)
-        self.text = (f"đặt đèn: lệch lỗ {off:4.1f} mm · nghiêng {tilt:3.1f}° · cao {m['height_mm']:3.0f} mm  ->  {verdict}")
+        self.text = (f"place lamp: hole offset {off:4.1f} mm · tilt {tilt:3.1f}° · height {m['height_mm']:3.0f} mm  ->  {verdict}")
 
 
 def _add(scn, kind, size, pos, mat, rgba):

@@ -26,7 +26,7 @@ def decode_frames(images,cameras,config):
             output[key.removeprefix('observation.images.')]=np.array(image,copy=True)
     return output
 
-def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frames,stop,emit,keys):
+def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frames,stop,emit,keys,pause=None):
     """Use LeRobot BaseStrategy with Studio's cameras and stop/telemetry adapter."""
     from lerobot.inference.sync import SyncInferenceEngine
     from lerobot.processor.factory import make_default_processors
@@ -45,12 +45,24 @@ def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frame
     class Guard:
         started=None
         finished=False
+        paused_total=0.0
         def is_set(self):
             if stop.is_set():return True
-            if self.started is not None and time.monotonic()-self.started>=duration:
+            if self.started is not None and time.monotonic()-self.started-self.paused_total>=duration:
                 self.finished=True;return True
             return False
     guard=Guard()
+
+    def wait_if_paused():
+        if pause is None or not pause.is_set(): return False
+        began=time.monotonic()
+        emit(state='paused',message='Đã tạm dừng model; tay giữ vị trí hiện tại.')
+        while pause.is_set() and not stop.wait(.05): pass
+        guard.paused_total+=time.monotonic()-began
+        if stop.is_set(): raise RolloutStopped()
+        engine.reset()  # Discard queued ACT actions before observing the scene again.
+        emit(state='running',message='Đang tiếp tục model với ảnh camera mới.')
+        return True
 
     class BrowserRobot:
         inner=follower
@@ -62,8 +74,10 @@ def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frame
         report_frames=0
         last_telemetry=None
         measured=None
+        stale_predictions=0
 
         def get_observation(self):
+            if wait_if_paused(): self.cached=None;self.last_frame=None
             newest=None
             while True:
                 try:newest=frames.get_nowait()
@@ -73,7 +87,24 @@ def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frame
                 if time.monotonic()-timestamp<=2:
                     self.cached=decode_frames(images,cameras,config);self.last_frame=timestamp;self.report_frames+=1
             if self.cached is None or self.last_frame is None or time.monotonic()-self.last_frame>2:
-                raise RuntimeError('Mất hình camera; đã dừng model.')
+                # The simulator may skip a frame during startup. Wait for a fresh
+                # observation, but never send an action based on an expired image.
+                if hasattr(follower, 'sim'):
+                    deadline=time.monotonic()+2
+                    while not stop.is_set() and time.monotonic()<deadline:
+                        if getattr(follower,'error',None):
+                            raise RuntimeError(follower.error)
+                        try:
+                            timestamp,images=frames.get(timeout=.05)
+                        except queue.Empty:
+                            continue
+                        if time.monotonic()-timestamp<=2:
+                            self.cached=decode_frames(images,cameras,config)
+                            self.last_frame=timestamp
+                            self.report_frames+=1
+                            break
+                if self.cached is None or self.last_frame is None or time.monotonic()-self.last_frame>2:
+                    raise RuntimeError('camera frame missing or stale during observation: '+str(getattr(follower,'error',None) or 'no fresh frames'))
             if guard.is_set():raise RolloutStopped()
             obs=follower.get_observation()
             self.measured=[float(obs[k]) for k in keys]
@@ -81,8 +112,19 @@ def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frame
             return {**dict(zip(keys,self.measured,strict=True)),**self.cached}
 
         def send_action(self,action):
+            if wait_if_paused(): return  # A prediction made before pause must not be sent.
             if guard.is_set():raise RolloutStopped()
-            if self.last_frame is None or time.monotonic()-self.last_frame>2:raise RuntimeError('Mất hình camera; đã dừng model.')
+            if self.last_frame is None or time.monotonic()-self.last_frame>2:
+                if hasattr(follower,'sim') and self.last_frame is not None:
+                    self.stale_predictions+=1
+                    if self.stale_predictions<=3:
+                        # Discard the prediction and any queued ACT actions; use
+                        # a fresh observation on the next control cycle.
+                        engine.reset()
+                        emit(state='waiting',message='Ảnh đã cũ sau suy luận; đang thử lại với ảnh mới.')
+                        return
+                raise RuntimeError('camera frame stale after inference: %.2f seconds.' % (time.monotonic()-(self.last_frame or time.monotonic())))
+            self.stale_predictions=0
             target=[float(action[k]) for k in keys]
             if not all(math.isfinite(v) for v in target):raise RuntimeError('Model trả về action không hợp lệ.')
             follower.send_action(dict(zip(keys,target,strict=True)))
@@ -91,11 +133,11 @@ def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frame
                 guard.started=now;self.report_start=now;self.report_frames=0
                 emit(state='running',message=f'Model đang điều khiển Follower · mục tiêu {fps} FPS.',elapsed=0)
             if self.last_telemetry is None or now-self.last_telemetry>=.18:
-                emit(telemetry={'time':round(now-guard.started,3),'measured':self.measured,'target':target});self.last_telemetry=now
+                emit(telemetry={'time':round(now-guard.started-guard.paused_total,3),'measured':self.measured,'target':target});self.last_telemetry=now
             self.report_count+=1
             if now-self.report_start>=1:
                 elapsed=now-self.report_start;actual=self.report_count/elapsed;camera_fps=self.report_frames/elapsed
-                emit(state='running',message=f'Lệnh: {actual:.1f}/{fps} FPS · Ảnh: {camera_fps:.1f} FPS.',elapsed=round(now-guard.started,1),command_fps=round(actual,2),camera_fps=round(camera_fps,2))
+                emit(state='running',message=f'Lệnh: {actual:.1f}/{fps} FPS · Ảnh: {camera_fps:.1f} FPS.',elapsed=round(now-guard.started-guard.paused_total,1),command_fps=round(actual,2),camera_fps=round(camera_fps,2))
                 self.report_start=now;self.report_count=0;self.report_frames=0
 
     robot=BrowserRobot()
@@ -104,7 +146,7 @@ def run_rollout(follower,config,cameras,model,pre,post,prompt,fps,duration,frame
     # Wait before entering BaseStrategy so its first observation is available.
     waiting=time.monotonic()
     while frames.empty() and not stop.is_set():
-        if time.monotonic()-waiting>2:raise RuntimeError('Mất hình camera; đã dừng model.')
+        if time.monotonic()-waiting>2:raise RuntimeError('camera queue empty before inference: '+str(getattr(follower,'error',None) or 'no frames'))
         stop.wait(.02)
     if stop.is_set():return False
     strategy=BaseStrategy(config=None)

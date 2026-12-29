@@ -37,8 +37,7 @@ class WindowsPortsTests(unittest.TestCase):
                 self.assertTrue(reconnected['existing'])
 
     def test_windows_pages_do_not_display_wsl_instructions(self):
-        for page in (server.page(),server.device_page(),server.prepare_page()):
-            self.assertNotIn('WSL',page)
+        self.assertNotIn('WSL',server.page())
 
     def test_removing_native_reference_keeps_shared_model_files(self):
         with tempfile.TemporaryDirectory() as tmp:

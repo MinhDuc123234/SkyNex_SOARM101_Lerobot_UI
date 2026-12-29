@@ -678,8 +678,11 @@ def lamp_body_pos(model, data, idx):
     return data.xpos[model.body(f"halogen_{idx}").id].copy()
 
 
-def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print):
-    lamp = lamp_body_pos(model, data, lamp_idx)  # KNOWN position (base centre of the lamp)
+def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print, after_lift=None, lamp_pos=None):
+    """after_lift: optional callback run once the lamp should hang in the gripper; it may raise to abort the place.
+    lamp_pos: optional callback -> base centre of the lamp (e.g. measured by a camera) instead of the simulator's own."""
+    lamp_pos = lamp_pos or (lambda: lamp_body_pos(model, data, lamp_idx))
+    lamp = lamp_pos()  # KNOWN position (base centre of the lamp)
     neck = lamp + np.array([0, 0, NECK_Z])
     _, a, x_axis = gripper_frame(neck, tilt)
 
@@ -696,11 +699,13 @@ def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print):
 
     # FK: where did the lamp end up relative to the pinch point?  (compensates the grasp error)
     pinch_p, _ = rob.pinch()
-    offset = lamp_body_pos(model, data, lamp_idx) - pinch_p
+    offset = lamp_pos() - pinch_p
     log(f"        grasp offset lamp-pinch = {np.round(offset * 1000, 1)} mm")
 
     rob.move_line(grasp, pre, tilt, g=G_CLOSE)  # lift
     rob.move_line(pre, pre - a * SAFE_LIFT, tilt, g=G_CLOSE)
+    if after_lift is not None:
+        after_lift()
 
     # ---------------- PLACE (into a pocket of the brown tray) ----------------
     floor_z = PLACE["floor_z"]  # pocket floor height (4 mm)
@@ -715,7 +720,7 @@ def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print):
     rob.move_line(top2, pre2, tilt, g=G_CLOSE)
 
     def lamp_in_hand():  # FK of the arm + known lamp pose -> where the lamp hangs in the gripper
-        return lamp_body_pos(model, data, lamp_idx) - rob.pinch()[0]
+        return lamp_pos() - rob.pinch()[0]
 
     # the lamp swings a little in the jaws: hover it 14 mm above the pocket floor (= 10 mm above the pocket rim),
     # nudge it (FK feedback) until it is exactly above the pocket, then lower it STRAIGHT DOWN.
@@ -725,14 +730,14 @@ def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print):
     rob.move_line(pre2, hover_lamp - lamp_in_hand(), tilt, g=G_CLOSE)
     for _ in range(5):
         rob.hold(0.6)
-        err = hover_lamp - lamp_body_pos(model, data, lamp_idx)
+        err = hover_lamp - lamp_pos()
         if np.linalg.norm(err) < 0.001:
             break
         log(f"        hover correction {np.round(err * 1000, 1)} mm")
         p_now = rob.pinch()[0]
         rob.move_line(p_now, p_now + err, tilt, g=G_CLOSE)
     p_now = rob.pinch()[0]
-    drop = lamp_body_pos(model, data, lamp_idx)[2] - seat_z + SEAT_PUSH
+    drop = lamp_pos()[2] - seat_z + SEAT_PUSH
     rob.move_line(p_now, p_now - np.array([0.0, 0.0, drop]), tilt, g=G_CLOSE)  # straight down into the pocket
     rob.hold(0.6)
 

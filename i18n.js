@@ -139,7 +139,7 @@
  '01 · Mốc giữa':'01 · Midpoint','Vị trí hiện tại được lấy khi bắt đầu.':'The current position is used when calibration begins.','02 · Phạm vi':'02 · Range',
  'Di chuyển các khớp bằng tay theo hướng dẫn.':'Move the joints by hand as instructed.','03 · Lưu':'03 · Save','Kiểm tra và lưu calibration.':'Review and save calibration.',
  'Đang chờ kết nối robot.':'Waiting for the robot connection.','Di chuyển cả 6 khớp để ghi chuyển động tối thiểu trước khi lưu.':'Move all 6 joints through the minimum required range before saving.',
- 'Quay lại thiết lập':'Back to setup','Dừng calibration':'Stop calibration','Lưu hiệu chuẩn':'Save calibration',
+ 'Quay lại thiết lập':'Back to setup','Dừng calibration':'Stop calibration','Không có lượt chạy nào để chạy lại.':'There is no finished run to start again.','Lưu hiệu chuẩn':'Save calibration',
  'Thanh hiển thị chuyển động, trục giữa là số đọc đầu tiên và vạch cam là vị trí hiện tại. Khung xanh cho biết khớp đã ghi chuyển động tối thiểu, không xác nhận hiệu chuẩn đúng. Di chuyển trong giới hạn cơ khí, đỡ tay robot vì torque có thể tắt; không ép khớp để đạt mốc tham khảo.':'The bar shows movement: the center is the first reading and the orange marker is the current position. A green frame means the minimum movement was recorded; it does not verify calibration. Stay within mechanical limits, support the arm as torque may be disabled, and do not force a joint to reach the reference.',
  'Đang kiểm tra…':'Checking…','File hiện có không xác nhận robot đang kết nối hoặc đã được hiệu chuẩn đúng.':'Existing files do not confirm that the robot is connected or calibrated correctly.',
  'Trước khi bắt đầu, đưa các khớp về giữa hành trình; LeRobot sẽ lấy vị trí hiện tại làm mốc.':'Before starting, move the joints to the middle of their travel; LeRobot will use the current position as the reference.',
@@ -294,6 +294,7 @@
  'Chưa tìm thấy model trong cache hoặc thư mục LeLab.':'Model not found in the cache or LeLab folder.'
  };
  Object.assign(dictionary,{
+  'Ch\u1ea1y trong sim':'Run in simulation',
   'Đang tải driver LeRobot…':'Loading LeRobot driver…',
   'Khởi tạo LeRobot quá 45 giây. Kiểm tra dây USB, nguồn robot, cổng Windows và cài đặt SkyNex.':'LeRobot startup exceeded 45 seconds. Check the USB cable, robot power, Windows port, and SkyNex installation.',
   'Đã hiểu':'Understood',
@@ -367,11 +368,215 @@
   'Kiểm tra motor quá thời gian; hãy kiểm tra cổng và kết nối.':'Motor check timed out; check the port and connection.','Không đọc được kết quả kiểm tra motor.':'Could not read the motor check result.'
  });
  const viAliases={'Main':'Trang chính','Check device':'Kiểm tra thiết bị','Workspace / Check device':'Không gian làm việc / Kiểm tra thiết bị','Workspace / SkyNex':'Không gian làm việc / SkyNex','Shoulder pan':'Xoay vai','Shoulder lift':'Nâng vai','Elbow flex':'Gập khuỷu','Wrist flex':'Gập cổ tay','Wrist roll':'Xoay cổ tay','Gripper':'Tay gắp'};
+ Object.assign(dictionary,{
+  'Model c\u00f3 s\u1eb5n tr\u00ean m\u00e1y':'Models on this computer',
+  'Ch\u1ecdn th\u01b0 m\u1ee5c model.':'Choose a model folder.',
+  'Kh\u00f4ng c\u00f3 checkpoint t\u01b0\u01a1ng th\u00edch.':'No compatible checkpoints found.',
+  '\u0110\u00e3 th\u00eam model v\u00e0o th\u01b0 vi\u1ec7n m\u00f4 ph\u1ecfng.':'Model added to the simulation library.',
+  'Kh\u00f4ng th\u1ec3 ki\u1ec3m tra':'Unable to check',
+
+  'Ch\u1ecdn th\u01b0 m\u1ee5c g\u1ed1c \u0111\u1ec3 t\u00ecm c\u00e1c checkpoint b\u00ean trong.':'Select a model folder to find its checkpoints.',
+  'Ch\u1ecdn th\u01b0 m\u1ee5c':'Choose folder',
+  'Th\u00eam v\u00e0o th\u01b0 vi\u1ec7n m\u00f4 ph\u1ecfng':'Add to simulation library',
+  '\u0110ang ch\u1ecdn...':'Selecting...',
+  '\u0110ang ki\u1ec3m tra...':'Checking...',
+  '\u0110ang th\u00eam model v\u00e0 ki\u1ec3m tra c\u00e1c th\u00e0nh ph\u1ea7n...':'Adding model and checking dependencies...',
+  '\u0110\u00e3 h\u1ee7y l\u1ef1a ch\u1ecdn.':'Selection cancelled.',
+  'Kh\u00f4ng t\u00ecm th\u1ea5y checkpoint. H\u00e3y ch\u1ecdn th\u01b0 m\u1ee5c pretrained_model.':'No checkpoints found. Choose a model folder.',
+  '\u0110\u1ee7 c\u00e1c file ch\u00ednh.':'Required files found.',
+  'C\u1ea7n ki\u1ec3m tra: ':'Needs attention: ',
+  'Vi\u1ec7c ki\u1ec3m tra file ch\u01b0a \u0111\u1ea3m b\u1ea3o model ch\u1ea1y \u0111\u01b0\u1ee3c.':'File checks do not guarantee the model will run.',
+  'Th\u01b0 vi\u1ec7n model m\u00f4 ph\u1ecfng':'Simulation model library',
+  'T\u00ecm model d\u00f9ng v\u1edbi robot gi\u1ea3 l\u1eadp.':'Find models for the simulated robot.'
+ });
+ // ---- Texts added for the simulator-only UI. {a}, {b}… stand for changing parts, which are translated too; {n} is a number.
+ Object.assign(dictionary,{
+  'Quản lý model và chạy robot SO-101 trong mô phỏng với LeRobot.':'Manage models and run the SO-101 robot in simulation with LeRobot.',
+  'Model mô phỏng':'Simulation models','Model dùng để chạy robot giả lập.':'Models that drive the simulated robot.',
+  'Chưa có model mô phỏng trong SkyNex.':'No simulation models in SkyNex yet.','Chuẩn bị mô phỏng':'Prepare simulation',
+  'khỏi thư viện Windows? Các file model vẫn được giữ trên máy.':'from the library? The model files stay on this computer.',
+  'Thu thập dữ liệu':'Collect Data','Thu episode trong simulator':'Collect episodes in the simulator',
+  'Tài khoản':'Account','Đăng nhập':'Sign in','Đang kiểm tra token…':'Checking token…','Đã đăng xuất.':'Signed out.',
+  // prepare dialog
+  'Chuẩn bị chạy trong mô phỏng':'Prepare simulation run','Thời gian chạy phải là số giây nguyên lớn hơn 0.':'Run time must be a whole number of seconds above 0.','Chạy trong mô phỏng':'Run in simulation','Mở sim & chạy model':'Open simulator & run model','model mô phỏng':'simulation model',
+  'SkyNex tự mở simulator (nếu chưa mở) rồi để model điều khiển tay robot ảo, lấy hình từ camera ảo. Sim vẫn mở sau mỗi lần chạy để chạy tiếp nhanh hơn.':'SkyNex opens the simulator (if it is not open yet) and lets the model control the virtual arm using the virtual cameras. The simulator stays open after each run so the next one starts faster.',
+  'Đang đọc camera của checkpoint…':'Reading checkpoint cameras…','Không đọc được camera của checkpoint.':'Could not read the checkpoint cameras.',
+  'Bố trí cảnh':'Scene layout','Gốc góc khớp của dataset':'Dataset joint zero','Gốc chuẩn (0°)':'Standard zero (0°)','Theo Leader của máy này':'This computer\'s Leader','Đặt lại đèn về bố trí trước mỗi lần chạy':'Reset the lamps to the layout before each run',
+  'Bố trí cảnh và card đồ họa chỉ áp dụng khi simulator được mở mới; đang mở sẵn thì giữ nguyên.':'Scene layout and graphics card only apply when the simulator is newly opened; an open simulator keeps its own.',
+  'Đang kiểm tra checkpoint…':'Checking checkpoint…','Cấu hình dùng cho phiên này, không sửa file model.':'Settings apply to this session only; model files are not changed.',
+  // telemetry charts
+  'Thực tế':'Actual','Model yêu cầu':'Model target','Mục tiêu trừ thực tế':'Target minus actual','Lệnh/giây':'Commands/s','Ảnh/giây':'Frames/s',
+  // collect data
+  'Mở simulator để Leader giả lập tự gắp theo tọa độ cảnh. Bấm bắt đầu ghi để lưu dữ liệu; các episode sẽ tự tiếp tục.':'Open the simulator and the virtual Leader picks lamps by itself using the scene coordinates. Start recording to save data; episodes continue automatically.',
+  '01 · Vị trí vật trong cảnh 3D':'01 · Object positions in the 3D scene','Xoá':'Delete','Mặc định':'Default',
+  'Cảnh 3D mở ở chế độ sắp xếp (không ghi dữ liệu): kéo đèn và khay bằng chuột trái, bấm "Lưu bố trí" trên thanh nổi rồi "Về SkyNex". Khi thu dữ liệu với bố trí này, cảnh bắt đầu và mỗi lần reset episode đèn sẽ về đúng các vị trí đã lưu.':'The 3D scene opens in arrange mode (nothing is recorded): drag lamps and trays with the left mouse button, click "Save layout" on the floating toolbar, then "Back to SkyNex". When collecting with this layout, the scene starts from the saved positions and every episode reset returns the lamps to them.',
+  'Ví dụ: Gắp đèn halogen và đặt vào khay':'For example: Pick up the halogen lamp and place it in the tray',
+  'Đang tìm dataset…':'Looking for datasets…',
+  'Lưu trên máy không cần đăng nhập. Thu xong, bấm "Upload HF" trên thanh nổi (hoặc mở tab "Dataset & Upload") để xem lại dataset rồi upload lên Hugging Face.':'Saving locally needs no sign-in. When finished, click "Upload HF" on the floating toolbar (or open the "Dataset & Upload" tab) to review the dataset and upload it to Hugging Face.',
+  'Sau khi mở, dùng thanh nổi để ghi, lưu hoặc ghi lại episode. Simulator tự tiếp tục giữa các episode; bạn cũng có thể bấm "Tiếp tục ghi".':'Once open, use the floating toolbar to record, save or redo episodes. The simulator continues between episodes by itself; you can also click "Continue recording".',
+  'Sơ đồ nhìn từ trên xuống':'Top-down diagram','Không mở được simulator':'Could not open the simulator',
+  'Đã gửi lệnh mở simulator với Leader giả lập':'Opening the simulator with the virtual Leader',
+  'Simulator đang mở':'Simulator is open','Bắt đầu ghi':'Start recording','Tiếp tục ghi':'Continue recording','Đang ghi episode':'Recording an episode','Đang tạm dừng':'Paused','Đang lưu dataset…':'Saving dataset…','Đã kết thúc phiên thu':'Collection session finished',
+  'Simulator đã đóng giữa phiên':'The simulator was closed during the session','Simulator đã đóng':'Simulator closed','Xong một episode':'Episode finished','Chuẩn bị episode tiếp theo':'Preparing the next episode',
+  'Gắp tự động đã dừng':'Automatic picking stopped','kiểm tra cảnh và log':'check the scene and log','Leader giả lập đang gắp tự động':'the virtual Leader is picking automatically',
+  'chưa lưu':'not saved','chưa có thay đổi':'no changes yet','Đang nhận diện GPU…':'Detecting GPU…','Không nhận diện được GPU. Windows sẽ tự chọn.':'No GPU detected. Windows will choose one.',
+  'Không có dataset nào trên máy. Chọn "Tạo dataset mới".':'No datasets on this computer. Choose "Create a new dataset".','không có':'none',
+  'Ghi tiếp được bằng simulator':'Can be continued with the simulator','Không dùng được với simulator':'Not usable with the simulator',
+  'Cảnh gốc của simulator: 4 đèn xếp lưới 2×2 trong khay đen, khay nâu bên phải robot.':'Simulator\'s original scene: 4 lamps in a 2×2 grid in the black tray, brown tray to the robot\'s right.',
+  'khay đen':'black tray','khay nâu':'brown tray',
+  'Simulator đang mở. Đóng simulator (hoặc bấm "Về SkyNex" trên thanh nổi) rồi mở lại ở chế độ sắp xếp.':'The simulator is open. Close it (or click "Back to SkyNex" on the floating toolbar), then open it again in arrange mode.',
+  'Đã mở cảnh 3D. Kéo đèn/khay, bấm "Lưu bố trí" trên thanh nổi; bố trí sẽ hiện ở đây sau khi lưu.':'3D scene opened. Drag the lamps/trays and click "Save layout" on the floating toolbar; the layout appears here once saved.',
+  // dataset manager
+  'Bỏ':'Remove','episode đã tick (':'ticked episodes (','Dataset đang xem':'The dataset you are viewing is','không bị sửa':'not changed',': SkyNex tạo một dataset':': SkyNex creates a','mới':'new','chứa các episode còn lại.':'dataset with the remaining episodes.',
+  'Upload chạy nền và lưu tiến độ trong thư mục dataset: bấm Dừng bất cứ lúc nào, lần sau bấm "Tiếp tục upload" sẽ làm tiếp từ chỗ dừng. Tag phiên bản LeRobot luôn được gắn vào bản mới nhất.':'Uploads run in the background and keep their progress in the dataset folder: click Stop at any time, and "Resume upload" later continues where it stopped. The LeRobot version tag is always placed on the latest revision.',
+  'Chỉ hiện các dataset cùng FPS và cùng camera với dataset đang chọn. Các dataset gốc giữ nguyên; kết quả là một dataset mới.':'Only datasets with the same FPS and cameras as the selected one are shown. The original datasets are kept; the result is a new dataset.',
+  'Tìm dataset…':'Find a dataset…','Thu thêm episode vào dataset này bằng simulator':'Collect more episodes into this dataset with the simulator','Phát':'Play','Thời gian':'Time','Tốc độ phát':'Playback speed',
+  'Từ simulator':'From the simulator','Khác':'Other','khác':'other','upload dở':'upload unfinished','Không có dataset nào.':'No datasets.','Không có dataset nào khớp.':'No matching datasets.',
+  'Đang đọc…':'Reading…','Dataset chưa có episode.':'This dataset has no episodes.','Dataset này không có video.':'This dataset has no videos.',
+  '— nét liền: state (follower) · nét đứt: action (leader)':'— solid: state (follower) · dashed: action (leader)','Đang tải dữ liệu khớp…':'Loading joint data…','Đang kiểm tra trên Hugging Face…':'Checking on Hugging Face…',
+  'Nhập repo dạng username/ten_dataset.':'Enter the repo as username/dataset_name.','username/ten_dataset':'username/dataset_name',
+  'Chưa có':'There is no','trên Hugging Face → sẽ tạo mới với':'on Hugging Face yet → it will be created with','episode.':'episodes.','episode':'episodes','Đã có':'Found',
+  'trùng số episode với máy':'same episode count as this computer','episode · máy có':'episodes · this computer has','episode →':'episodes →','khác bản trên HF':'differs from the copy on HF',
+  'Lần upload trước của dataset này đã xong':'The previous upload of this dataset finished','file → bấm':'files → click','file.':'files.','Tiếp tục upload':'Resume upload','để làm tiếp.':'to continue.',
+  'Cập nhật lên Hugging Face':'Update on Hugging Face','Chọn ít nhất 2 dataset.':'Select at least 2 datasets.','Dừng tác vụ? Bản sao đang tạo dở sẽ bị xoá.':'Stop the task? The unfinished copy will be deleted.',
+  // messages from the server and the model worker
+  'Model đã được thêm vào thư viện.':'The model is already in the library.','Chọn camera mô phỏng cho từng đầu vào của model.':'Choose a simulated camera for each model input.','Model phải có từ 1 đến 3 camera đầu vào.':'The model must have 1 to 3 camera inputs.',
+  'SkyNex chỉ hỗ trợ chạy model trong mô phỏng.':'SkyNex only runs models in simulation.','Bố trí cảnh không hợp lệ.':'Invalid scene layout.','Model chưa chạy hoặc đang tạm dừng.':'The model is not running or is already paused.','Model chưa được tạm dừng.':'The model is not paused.',
+  'Đang tạm dừng model…':'Pausing the model…','Đang tiếp tục model…':'Resuming the model…','Đã dừng model.':'Model stopped.','Chỉ hỗ trợ Windows.':'Windows only.','Lựa chọn không hợp lệ.':'Invalid choice.','Model trong máy':'Model on this computer',
+  'Đang dừng model và chuẩn bị đưa tay ảo về tư thế nghỉ…':'Stopping the model and preparing to return the virtual arm to rest…','Đang dừng tay ảo ngay…':'Stopping the virtual arm immediately…',
+  'không có camera':'no cameras','Kích thước ảnh khác 640x480':'image size is not 640x480','Token Hugging Face có dạng hf_… (tạo tại huggingface.co/settings/tokens).':'A Hugging Face token looks like hf_… (create one at huggingface.co/settings/tokens).',
+  'Chưa có dataset đã lưu để upload. Hãy thu và kết thúc phiên trong simulator trước.':'There is no saved dataset to upload. Collect and finish a session in the simulator first.','Đã upload xong.':'Upload finished.',
+  'Không tìm thấy bố trí cảnh đã chọn. Bấm "Làm mới" rồi chọn lại.':'The selected scene layout was not found. Click "Refresh" and choose again.',
+  'Simulator đang mở để thu dữ liệu hoặc sắp xếp cảnh. Bấm "Về SkyNex" trên thanh nổi của simulator để đóng nó, rồi chạy lại model.':'The simulator is open for collecting data or arranging the scene. Click "Back to SkyNex" on its floating toolbar to close it, then run the model again.',
+  'Simulator đang mở ở chế độ khác. Hãy đóng simulator trước khi chạy bộ điều khiển.':'The simulator is open in another mode. Close it before running the controller.','Chọn card đồ họa: auto, dgpu hoặc igpu.':'Choose a graphics card: auto, dgpu or igpu.',
+  'kiểm tra simulator_launch.log':'check simulator_launch.log','Đặt tên cho bố trí cảnh (chữ, số; tối đa 60 ký tự).':'Name the scene layout (letters, digits; at most 60 characters).',
+  'Chọn một dataset có sẵn trong danh sách, hoặc chọn "Tạo dataset mới".':'Select an existing dataset from the list, or choose "Create a new dataset".','Không tìm thấy dataset đã chọn trên máy. Bấm "Làm mới" rồi chọn lại.':'The selected dataset was not found on this computer. Click "Refresh" and choose again.',
+  'Nhập mô tả task, tối đa 1000 ký tự.':'Enter a task description of at most 1000 characters.','Đang chuẩn bị repo trên Hugging Face…':'Preparing the Hugging Face repo…','Đang upload (có thể dừng và tiếp tục sau)…':'Uploading (you can stop and resume later)…',
+  'Không tìm thấy dataset này trên máy. Bấm "Làm mới" rồi chọn lại.':'This dataset was not found on this computer. Click "Refresh" and choose again.','Không đọc được meta/info.json của dataset.':'Could not read the dataset\'s meta/info.json.','Không tìm thấy video.':'Video not found.',
+  'Simulator đang ghi vào dataset này. Bấm "Kết thúc" trên thanh nổi trước.':'The simulator is recording into this dataset. Click "Finish" on the floating toolbar first.','Đang có một tác vụ dataset chạy. Chờ xong hoặc bấm Dừng.':'A dataset task is already running. Wait for it or click Stop.',
+  'Đang bắt đầu…':'Starting…','Không có tác vụ nào đang chạy.':'No task is running.','Đã dừng upload · bấm "Tiếp tục upload" để làm tiếp từ chỗ dừng':'Upload stopped · click "Resume upload" to continue where it stopped','Đã dừng · bản sao dang dở đã được xoá':'Stopped · the unfinished copy was deleted',
+  'Tên dataset mới chỉ dùng chữ, số, _ . - (tối đa 96 ký tự).':'New dataset names may only use letters, digits, _ . - (at most 96 characters).','Chọn ít nhất 2 dataset để gộp.':'Select at least 2 datasets to merge.','Có dataset bị chọn trùng.':'A dataset was selected twice.','Có dataset chưa có episode nào.':'One of the datasets has no episodes.',
+  'Đánh dấu ít nhất một episode cần xoá.':'Tick at least one episode to remove.','Số episode không hợp lệ.':'Invalid episode number.','Không thể xoá hết mọi episode.':'You cannot remove every episode.','Tên repo phải có dạng username/ten_dataset (chữ, số, _ . -).':'The repo name must look like username/dataset_name (letters, digits, _ . -).','Dataset chưa có episode nào để upload.':'The dataset has no episodes to upload.',
+  'Simulator chưa gửi hình camera.':'The simulator has not sent camera frames.','simulator chưa gửi hình camera':'the simulator has not sent camera frames','Chưa có trạng thái khớp từ simulator.':'No joint state from the simulator yet.',
+  'Đang mở simulator và kết nối (lần đầu mất khoảng 10–30 giây)…':'Opening the simulator and connecting (about 10–30 seconds the first time)…','Đang chờ hình camera ảo để chạy model.':'Waiting for virtual camera frames to run the model.','Đang đưa tay ảo về tư thế nghỉ.':'Returning the virtual arm to rest.','Tay robot ảo đã về tư thế ban đầu.':'The virtual arm is back in its starting pose.',
+  'Đã tạm dừng model; tay giữ vị trí hiện tại.':'Model paused; the arm holds its position.','Đang tiếp tục model với ảnh camera mới.':'Resuming the model with fresh camera frames.','Ảnh đã cũ sau suy luận; đang thử lại với ảnh mới.':'The frame was stale after inference; retrying with a new one.','Mất hình camera; đã dừng model.':'Camera frames lost; model stopped.',
+  'action phải có 6 giá trị':'the action must have 6 values','action không hợp lệ':'invalid action','lệnh không hợp lệ':'invalid command','Simulator đã đóng kết nối.':'The simulator closed the connection.','Simulator từ chối lệnh.':'The simulator rejected the command.',
+  'config quá lớn':'config too large','thiếu type':'missing type','config.json không hợp lệ':'invalid config.json','có đường dẫn không hợp lệ':'contains an invalid path','không hợp lệ':'invalid','Thư mục gốc':'Root folder','Không tìm thấy thư mục hoặc file ZIP.':'Folder or ZIP file not found.','Checkpoint không hợp lệ hoặc thiếu file.':'Invalid checkpoint or missing files.','Đường dẫn trong ZIP không hợp lệ.':'Invalid path inside the ZIP.','ZIP chứa liên kết không được hỗ trợ.':'The ZIP contains unsupported links.',
+  'Không tìm thấy cấu hình checkpoint trong model.':'No checkpoint configuration found in the model.'
+ });
+ const enTemplates=[
+  ['{a} ·','{a} ·'],
+  ['{n} mục','{n} items'],['{a} (thiếu file)','{a} (missing files)'],['{n} episode','{n} episodes'],['{n} frame','{n} frames'],['{n} dataset','{n} datasets'],['{a} dataset → {b} episode','{a} datasets → {b} episodes'],
+  ['Không đọc được camera: {a}','Could not read cameras: {a}'],['Tự động gán: {a}','Automatically mapped: {a}'],
+  ['Không mở được simulator: {a}','Could not open the simulator: {a}'],['Không mở được cảnh 3D: {a}','Could not open the 3D scene: {a}'],
+  ['chờ bấm "{a}"','waiting for "{a}"'],['bố trí: {a}','layout: {a}'],['Đang sắp xếp bố trí "{a}"','Arranging layout "{a}"'],['đã lưu {a}','saved {a}'],['lưu {a}','saved {a}'],['GPU rời · {a}','Discrete GPU · {a}'],['Đồ họa tích hợp · {a}','Integrated graphics · {a}'],['{a} (tích hợp · có thể lag)','{a} (integrated · may lag)'],
+  ['sửa lần cuối {a}','last modified {a}'],['Camera: {a}','Cameras: {a}'],['Thư mục: {a}','Folder: {a}'],['Không ghi tiếp bằng simulator được: {a}','Cannot be continued with the simulator: {a}'],['Episode mới sẽ được ghi nối tiếp sau {a} episode hiện có.','New episodes will be appended after the existing {a} episodes.'],
+  ['{n} đèn','{n} lamps'],['khay đen ({a})','black tray ({a})'],['khay nâu ({a}) m','brown tray ({a}) m'],
+  ['Mở 3D để sửa bố trí "{a}". Bấm "Lưu bố trí" trên thanh nổi để ghi đè.','Open 3D to edit layout "{a}". Click "Save layout" on the floating toolbar to overwrite it.'],
+  ['Đã có bố trí tên "{a}": lưu trong 3D sẽ ghi đè nó (bắt đầu từ vị trí của "{b}").','A layout named "{a}" already exists: saving in 3D will overwrite it (starting from the positions of "{b}").'],
+  ['Sẽ tạo bố trí mới "{a}", bắt đầu từ vị trí của "{b}". Kéo đèn/khay trong 3D, bấm "Lưu bố trí" rồi "Về SkyNex".','A new layout "{a}" will be created, starting from the positions of "{b}". Drag lamps/trays in 3D, click "Save layout", then "Back to SkyNex".'],
+  ['Xoá bố trí "{a}"? Dataset đã thu không bị ảnh hưởng.','Delete layout "{a}"? Collected datasets are not affected.'],['Đã xoá bố trí "{a}".','Layout "{a}" deleted.'],
+  ['Đã chọn {a} ({b} episode) · chỉnh số episode / bố trí cảnh rồi bấm "Mở simulator" để thu tiếp','Selected {a} ({b} episodes) · adjust the episode count / scene layout, then click "Open simulator" to collect more'],
+  ['Simulator không ghi tiếp vào dataset này được: {a}','The simulator cannot continue this dataset: {a}'],['Mở tab Thu dữ liệu với dataset này; episode mới ghi nối tiếp sau {a} episode hiện có','Open the Record tab with this dataset; new episodes are appended after the existing {a} episodes'],
+  ['Đánh dấu xoá episode {a}','Mark episode {a} for removal'],['Trình duyệt không phát được video này (mã hoá {a} AV1). Dùng Chrome/Edge bản mới.','The browser cannot play this video ({a} AV1 encoding). Use a recent Chrome/Edge.'],['Trình duyệt không phát được video này (mã hoá AV1). Dùng Chrome/Edge bản mới.','The browser cannot play this video (AV1 encoding). Use a recent Chrome/Edge.'],
+  ['Episode {a}: {b} frame ở {c} fps = {d} s. Ở tốc độ 1× video phải chạy đúng như lúc bạn điều khiển; nếu thấy nhanh hơn, episode đó được ghi khi máy không chạy kịp {e} fps.','Episode {a}: {b} frames at {c} fps = {d} s. At 1× the video should match the recorded motion; if it looks faster, the computer could not keep up with {e} fps while recording.'],
+  ['Episode {a}: {b} frame ở {c} fps = {d} s. Ở tốc độ 1× video phải chạy đúng như lúc bạn điều khiển; nếu thấy nhanh hơn, episode đó được ghi khi máy không chạy kịp {e} fps. Task: {f}','Episode {a}: {b} frames at {c} fps = {d} s. At 1× the video should match the recorded motion; if it looks faster, the computer could not keep up with {e} fps while recording. Task: {f}'],
+  ['Tạo dataset mới "{a}" từ {b} nhưng bỏ {c} episode ({d})? Dataset gốc không bị thay đổi.','Create a new dataset "{a}" from {b} without {c} episodes ({d})? The original dataset is not changed.'],
+  ['trên Hugging Face ({a}):','on Hugging Face ({a}):'],
+  ['Chọn camera mô phỏng cho {a}.','Choose a simulated camera for {a}.'],['Không thể nạp cấu hình policy {a}; loại model hoặc thư viện cần thiết chưa có: {b}','Could not load the policy configuration {a}; the model type or a required library is missing: {b}'],
+  ['Checkpoint ánh xạ nhiều camera vào {a}','The checkpoint maps several cameras to {a}'],
+  ['Camera khác simulator ({a})','cameras differ from the simulator ({a})'],['{a} không phải 6 khớp SO-101','{a} is not the 6 SO-101 joints'],['Định dạng {a} cũ (cần v3.x)','old {a} format (v3.x required)'],
+  ['Không kiểm tra được token đã lưu: {a}','Could not check the saved token: {a}'],['Token không hợp lệ hoặc không kết nối được Hugging Face: {a}','Invalid token, or Hugging Face could not be reached: {a}'],['Không đăng xuất được: {a}','Could not sign out: {a}'],
+  ['File bố trí {a} bị hỏng.','Layout file {a} is damaged.'],['Không tìm thấy thành phần simulator: {a}','Simulator component not found: {a}'],['Simulator không khởi động được: {a}','The simulator could not start: {a}'],['Thông số {a} phải là số nguyên trong khoảng {b}–{c}.','{a} must be an integer from {b} to {c}.'],
+  ['Đã có dataset "{a}" tại {b}. Chọn "Dùng dataset có sẵn" để ghi tiếp, hoặc đặt tên khác để tạo mới.','Dataset "{a}" already exists at {b}. Choose "Use an existing dataset" to continue it, or enter another name to create a new one.'],
+  ['Đang đọc dataset {a}: {b}','Reading dataset {a}: {b}'],['Đang gộp {a} dataset → {b} (chép dữ liệu và video)…','Merging {a} datasets → {b} (copying data and videos)…'],['Đã gộp xong: {a} episode, {b} frame','Merged: {a} episodes, {b} frames'],['Đang đọc {a}…','Reading {a}…'],['Đang tạo bản sao không có {a} episode (có thể phải mã hoá lại video)…','Creating a copy without {a} episodes (videos may be re-encoded)…'],['Đã tạo {a}: còn {b} episode','Created {a}: {b} episodes left'],['Đang gắn tag {a}…','Tagging {a}…'],
+  ['Không có episode {a}.','Episode {a} does not exist.'],['Lỗi: {a}','Error: {a}'],['tiến trình thoát với mã {a}','the process exited with code {a}'],['Đã có thư mục {a}. Đặt tên khác.','Folder {a} already exists. Choose another name.'],['{a} có {b} fps, khác {c} ({d} fps).','{a} has {b} fps, unlike {c} ({d} fps).'],['{a} có camera / dữ liệu khác {b}, không gộp được.','{a} has different cameras / data than {b} and cannot be merged.'],
+  ['Đang gộp {a} dataset ({b} episode)…','Merging {a} datasets ({b} episodes)…'],['Đang tạo {a} không có {b} episode…','Creating {a} without {b} episodes…'],['Không kiểm tra được repo trên Hugging Face: {a}','Could not check the Hugging Face repo: {a}'],['Repo {a} đã có trên Hugging Face. Tick "Cập nhật repo đã có" để ghi đè / bổ sung, hoặc đổi tên.','Repo {a} already exists on Hugging Face. Tick "Update the existing repo" to overwrite / add files, or change the name.'],['Tiếp tục upload {a} → {b}…','Resuming upload {a} → {b}…'],['Upload {a} → {b}…','Uploading {a} → {b}…'],
+  ['Không kết nối được simulator: {a}','Could not connect to the simulator: {a}'],['Mất kết nối simulator: {a}','Lost connection to the simulator: {a}'],
+  ['Đường dẫn artifact không hợp lệ: {a}','Invalid artifact path: {a}'],['Checkpoint thiếu artifact {a}. Hãy import đầy đủ checkpoint.','The checkpoint is missing artifact {a}. Import the complete checkpoint.'],['Checkpoint chứa đường dẫn artifact Windows chưa được hỗ trợ: {a}','The checkpoint contains an unsupported Windows artifact path: {a}'],['Ánh xạ camera bị trùng: {a}','Duplicate camera mapping: {a}'],['Chưa gán camera cho {a}. Hãy chọn camera tương ứng trong Cài đặt khác.','No camera assigned to {a}. Choose the matching camera in Additional settings.'],['Kích thước ảnh không được hỗ trợ của {a}','Unsupported image size for {a}'],['Nhiều đầu vào model đang dùng cùng một camera {a}','Several model inputs use the same camera {a}'],['Model yêu cầu đầu vào chưa được hỗ trợ: {a}','The model needs an unsupported input: {a}'],
+  ['{a} không hợp lệ.','{a}: invalid value.'],['Không tìm thấy tài nguyên cục bộ: {a}','Local resource not found: {a}'],['Checkpoint thiếu hoặc có file không hợp lệ: {a}','The checkpoint has missing or invalid files: {a}'],
+  ['Cần kiểm tra: {a}','Needs attention: {a}'],['Đã đăng nhập: {a}','Signed in: {a}'],
+  ['Model error: {a}','Model error: {a}'],['Could not send command: {a}','Could not send command: {a}'],['Could not pin positions: {a}','Could not pin positions: {a}']
+ ];
+ // The simulator panel is written in English; these show it in Vietnamese.
+ Object.assign(viAliases,{
+  'Collect Data':'Thu thập dữ liệu','Model simulation':'Mô phỏng model','Gripper camera - preview':'Camera ngàm · chỉ xem','Waiting for simulator...':'Đang chờ simulator…','SIM CONTROL':'ĐIỀU KHIỂN SIM',
+  'Preparing model...':'Đang chuẩn bị model…','Preparing model':'Đang chuẩn bị model','Model load wait':'Thời gian nạp model','Run time remaining':'Thời gian chạy còn lại','Connecting to simulator...':'Đang kết nối simulator…',
+  'Object movement is locked while the model is active. Stop the model to move objects.':'Không thể dời vật khi model đang chạy. Hãy dừng model rồi mới dời vật.',
+  'Run':'Chạy','Pause':'Tạm dừng','Resume':'Tiếp tục','Reset scene':'Reset cảnh','Stop & return':'Dừng & về nghỉ','Stop the model and return the arm to rest':'Dừng model và đưa tay về tư thế nghỉ','YOLO models':'Model YOLO',
+  'YOLO: Off':'YOLO: Tắt','YOLO: On':'YOLO: Bật','YOLO: On (no model)':'YOLO: Bật (chưa có model)','Turn YOLO detection on or off for the top camera':'Bật hoặc tắt nhận diện YOLO trên camera top','Pin positions':'Giữ vị trí này','Opening layout':'Bố trí lúc mở',
+  'SIMULATOR DETAILS':'CHI TIẾT SIMULATOR','Simulator settings':'Cài đặt simulator','Monitor':'Theo dõi','Record':'Ghi dữ liệu','Mapping':'Ánh xạ khớp','Scene':'Cảnh','Waiting for a model run...':'Đang chờ chạy model…','Joint details':'Chi tiết khớp','Waiting for joint telemetry...':'Đang chờ dữ liệu khớp…',
+  'Joint':'Khớp','Target':'Mục tiêu','Actual':'Thực tế','State':'Trạng thái','Frames':'Số frame','Sign':'Chiều','Offset':'Độ lệch','Black tray (m)':'Khay đen (m)','Brown tray (m)':'Khay nâu (m)','Lamps':'Đèn','Close':'Đóng','Open simulator':'Mở simulator',
+  'Model stopped before starting':'Model dừng trước khi chạy','Loading model':'Đang nạp model','Connecting to simulator':'Đang kết nối simulator','Waiting for camera frames':'Đang chờ hình camera','Model is running':'Model đang chạy','Model paused':'Model tạm dừng','Stopping model':'Đang dừng model','Returning robot':'Đang đưa tay về nghỉ','Model run finished':'Đã chạy xong model','Model run error':'Model gặp lỗi',
+  'Run ended - showing the latest telemetry.':'Đã chạy xong · đang hiện dữ liệu gần nhất.','Updating while the model runs.':'Đang cập nhật theo model.','Waiting for model telemetry...':'Đang chờ dữ liệu từ model…','Connection lost - trying to reconnect...':'Mất kết nối · đang thử kết nối lại…','Leader not connected':'Chưa kết nối Leader','not connected':'chưa kết nối','connecting ...':'đang kết nối…','Simulator connected':'Đã kết nối simulator','Command failed':'Không gửi được lệnh',
+  'idle':'đang chờ','recording':'đang ghi','paused':'tạm dừng','reset':'chuẩn bị','saving':'đang lưu','done':'đã xong',
+  'No lamp detected':'Không thấy đèn','move closer':'đưa ngàm lại gần hơn','gripper width unavailable':'không đo được độ mở ngàm','open the gripper':'mở ngàm rộng hơn','centered, close gently':'đã vào giữa, kẹp nhẹ lại',
+  'arm holding position':'tay giữ nguyên vị trí','Stopping and returning to rest':'Đang dừng và về tư thế nghỉ','SkyNex connected':'Đã kết nối SkyNex','loading model / waiting for camera…':'đang nạp model / chờ hình camera…','Waiting for SkyNex to start the model':'Đang chờ SkyNex chạy model','check the model':'hãy kiểm tra model',
+  'Lamps returned to the black tray':'Đèn đã về khay đen','📌 Pinned · scene reset returns lamps here':'📌 Đã ghim · reset cảnh sẽ đưa đèn về đây','Trays and lamps restored to their opening positions':'Khay và đèn đã về vị trí lúc mở simulator',
+  'Simulator is not connected.':'Chưa kết nối simulator.','This control is not available right now.':'Nút này hiện chưa dùng được.','Please wait for the previous command.':'Hãy chờ lệnh trước hoàn tất.'
+ });
+ Object.assign(viAliases,{  // GLF-ACT
+  'Ready':'Sẵn sàng',
+  'All lamps are in the holes':'Đã đặt hết bóng vào lỗ','Run time is over':'Đã hết thời gian chạy',
+  'Reset & rerun':'Reset & chạy lại','Put the scene back and run again with the same settings':'Đưa cảnh về ban đầu và chạy lại với cùng thiết lập',
+  'Space: pause / continue · R: reset scene (while paused)':'Space: tạm dừng / chạy tiếp · R: reset cảnh (khi đang tạm dừng)',
+  'Scene restored · the model is still paused':'Cảnh đã về ban đầu · model vẫn đang tạm dừng',
+  'Paused':'Đã tạm dừng',
+  'Picking and placing':'Đang gắp và đặt',
+  'Returning to rest':'Đang về tư thế nghỉ',
+  'Returning to rest before reset...':'Đang về tư thế nghỉ trước khi reset…',
+  'Trays and lamps restored':'Khay và đèn đã về vị trí ban đầu',
+  'Could not reach rest pose; scene not reset':'Không về được tư thế nghỉ; chưa reset cảnh',
+  'Incomplete · check scene':'Chưa hoàn tất · kiểm tra cảnh',
+  'Load the Halogen and Hole YOLO models (YOLO · Top) first':'Hãy nạp model YOLO Halogen và Hole (YOLO · Top) trước',
+  'Loading YOLO models...':'Đang nạp model YOLO…',
+  'Take the lamp out of the gripper first':'Hãy lấy bóng ra khỏi tay gắp trước',
+  'No image from the top camera':'Không có hình từ camera Top',
+  'YOLO did not answer':'YOLO không phản hồi',
+  'The top camera sees no hole':'Camera Top không thấy hole nào',
+  'The top camera sees no lamp':'Camera Top không thấy bóng halogen nào',
+  'There is no free hole left':'Không còn hole trống',
+  'Virtual leader · scene coordinates':'Leader giả lập · theo tọa độ cảnh',
+  'Virtual leader · top camera':'Leader giả lập · theo camera Top',
+  'Automated pick & place':'Tự động gắp và đặt',
+  'Prepare simulation':'Chuẩn bị mô phỏng',
+  'Prepare GLF-ACT simulation':'Chuẩn bị mô phỏng GLF-ACT',
+  'GLF-ACT uses the simulator scene and the top camera.':'GLF-ACT dùng cảnh trong simulator và camera Top.',
+  'Open simulator and run GLF-ACT':'Mở simulator và chạy GLF-ACT',
+  'Could not start GLF-ACT':'Không chạy được GLF-ACT',
+  'Live charts are available for imported policy models.':'Biểu đồ trực tiếp chỉ có với model policy đã import.',
+ });
+ const viTemplates=[
+  ['Reset failed: {a}','Reset bị lỗi: {a}'],
+  ['The top camera sees only {a} of {b} lamps','Camera Top chỉ thấy {a}/{b} bóng'],['{a} lamp(s) could not be placed','{a} bóng không đặt được'],
+  ['loop {a} Hz | physics {b} ms | cameras {c} ms | 3D {d} ms','vòng lặp {a} Hz | vật lý {b} ms | camera {c} ms | 3D {d} ms'],
+  ['Lamp {a}: {b}','Đèn {a}: {b}'],['Right {n}mm','Phải {n}mm'],['Left {n}mm','Trái {n}mm'],['Up {n}mm','Lên {n}mm'],['Down {n}mm','Xuống {n}mm'],['Forward {n}mm','Tiến {n}mm'],['Back {n}mm','Lùi {n}mm'],
+  ['Model error: {a}','Model gặp lỗi: {a}'],['● Model {a} controlling','● Model {a} đang điều khiển'],['{a} commands/sec','{a} lệnh/giây'],['Could not send command: {a}','Không gửi được lệnh: {a}'],
+  ['Waiting for lamp {a} to settle before pinning…','Đợi đèn {a} nằm yên rồi ghim…'],['Lamp {a} is held or moving · release it and try again','Đèn {a} đang bị gắp hoặc chưa nằm yên · thả xuống rồi thử lại'],['Could not pin positions: {a}','Không giữ được vị trí: {a}'],['lamp {a} fell off the table or is too far away','đèn {a} đã rơi khỏi bàn hoặc ra quá xa']
+ ];
+ const compile=([from,to])=>{
+  const names=[],source=from.split(/\{(\w)\}/).map((part,i)=>i%2?(names.push(part),part==='n'?'([\\d.+-]+)':'(.+?)'):part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('');
+  const pattern=new RegExp('^'+source+'$');
+  return (value,language)=>{const match=pattern.exec(value);return match&&to.replace(/\{(\w)\}/g,(_,name)=>translate(match[names.indexOf(name)+1],language))};
+ };
+ const templates={en:enTemplates.map(compile),vi:viTemplates.map(compile)};
+ /** Texts put together from parts: several lines, or pieces joined with " · ". */
+ function translateParts(value,language){
+  for(const separator of ['\n',' · ']){
+   if(!value.includes(separator))continue;
+   const parts=value.split(separator),out=parts.map(part=>translate(part,language));
+   if(out.some((part,i)=>part!==parts[i]))return out.join(separator);
+  }
+  if(value.startsWith('· ')){const rest=value.slice(2),out=translate(rest,language);if(out!==rest)return '· '+out}
+  return null;
+ }
  const exact=s=>dictionary[s];
  const fragments=Object.entries(dictionary).filter(([from])=>from.length>=15&&/[À-ỹĐđ]/.test(from)).sort((a,b)=>b[0].length-a[0].length);
  function translate(source,language){
   if(typeof source!=='string'||!source.trim())return source;
-  const trimmed=source.trim(),normalized=trimmed.replace(/\s+/g,' ');let out=language==='en'?(exact(trimmed)||exact(normalized)||null):(viAliases[trimmed]||null);
+  const trimmed=source.trim(),normalized=trimmed.replace(/\s+/g,' ');let out=language==='en'?(exact(trimmed)||exact(normalized)||null):(viAliases[trimmed]||viAliases[normalized]||null);
+  if(!out&&!trimmed.includes('\n'))for(const make of templates[language==='en'?'en':'vi']){out=make(normalized,language)||null;if(out)break}
+  if(!out&&language!=='en')out=translateParts(trimmed,'vi');
   if(language==='en'&&!out){
    const patterns=[
      [/^Đang chuẩn bị kết nối qua (.+)…$/,m=>`Preparing to connect through ${m[1]}…`],
@@ -429,6 +634,7 @@
     [/^Khớp (.+) không tiến về tư thế ban đầu; đã dừng thu robot\.$/,m=>`Joint ${m[1]} did not move toward its initial position; return stopped.`]
    ];
    for(const [pattern,make] of patterns){const match=trimmed.match(pattern);if(match){out=make(match);break}}
+   if(!out)out=translateParts(trimmed,'en');
    if(!out){
     const parts=[...fragments,['Không tìm thấy model.safetensors.','model.safetensors not found.'],['Có model.safetensors.','model.safetensors found.'],['Ảnh đầu vào:','Input images:']];
     let value=trimmed,changed=false;
@@ -443,6 +649,10 @@
  if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports={translate};return}
  window.robotStudioI18n=api;
  try{api.language=localStorage.getItem('robot-studio-language')==='en'?'en':'vi'}catch{}
+ // The server reads this cookie so the simulator window opens in the same language.
+ const remember=()=>{try{document.cookie='skynex-language='+api.language+';path=/;max-age=31536000;samesite=lax'}catch{}};
+ remember();
+ for(const name of ['confirm','alert']){const native=window[name];if(native)window[name]=message=>native.call(window,translate(message,api.language))}
  const flagVN='<svg data-flag="vn" viewBox="0 0 30 20" aria-hidden="true"><path fill="#da251d" d="M0 0h30v20H0z"/><path fill="#ffeb00" d="m15 3 1.65 5.05h5.31l-4.3 3.12 1.64 5.05L15 13.1l-4.3 3.12 1.64-5.05-4.3-3.12h5.31z"/></svg>';
  const flagUS=(()=>{
   let stripes='',stars='';for(let i=0;i<6;i++)stripes+=`<rect x="0" y="${(2*i+1)*20/13}" width="38" height="${20/13}" fill="#fff"/>`;
@@ -458,7 +668,7 @@
   const rendered=translate(source,api.language);texts.set(node,{source,rendered});if(current!==rendered)node.nodeValue=rendered;
  }
  function updateAttr(el,name){
-  if(excluded(el)||!el.hasAttribute(name))return;
+  if((el.tagName==='TEXTAREA'?excluded(el.parentElement):excluded(el))||!el.hasAttribute(name))return;
   const current=el.getAttribute(name),all=attrs.get(el)||{},old=all[name],source=old&&current===old.rendered?old.source:current;
   const rendered=translate(source,api.language);all[name]={source,rendered};attrs.set(el,all);if(current!==rendered)el.setAttribute(name,rendered);
  }
@@ -466,7 +676,7 @@
  function visit(node){
   if(node.nodeType===3){updateText(node);return}
   if(node.nodeType!==1&&node.nodeType!==9)return;
-  if(node.nodeType===1){if(excluded(node))return;updateElement(node)}
+  if(node.nodeType===1){if(node.tagName==='TEXTAREA')return updateElement(node);if(excluded(node))return;updateElement(node)}
   const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);while(walker.nextNode())updateText(walker.currentNode);
   for(const el of node.querySelectorAll?.('[placeholder],[aria-label],[title]')||[])updateElement(el);
  }
@@ -477,7 +687,7 @@
  }
  function start(){
   const button=document.querySelector('#language-switch');
-  button?.addEventListener('click',()=>{api.language=api.language==='vi'?'en':'vi';try{localStorage.setItem('robot-studio-language',api.language)}catch{}refresh();document.dispatchEvent(new Event('robot-studio-language-change'))});
+  button?.addEventListener('click',()=>{api.language=api.language==='vi'?'en':'vi';try{localStorage.setItem('robot-studio-language',api.language)}catch{}remember();refresh();document.dispatchEvent(new Event('robot-studio-language-change'))});
   refresh();
   new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')updateText(record.target);else if(record.type==='attributes')updateAttr(record.target,record.attributeName);else for(const node of record.addedNodes)visit(node)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
  }

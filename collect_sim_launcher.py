@@ -10,7 +10,10 @@ from pathlib import Path
 
 _lock = threading.Lock()
 _process = None
+_process_mode = None
 _gpus = None
+_gpu_expiry = 0.0
+LANGUAGE = 'vi'  # language of the simulator window: 'vi' or 'en' (see studio_server.remember_language)
 
 # NVIDIA Optimus reads SHIM_MCCOMPAT when a process starts: ...1 = discrete GPU, ...0 = integrated graphics.
 GPU_MODES = {'auto': '0x800000001', 'dgpu': '0x800000001', 'igpu': '0x800000000'}
@@ -77,21 +80,30 @@ def delete_layout(data_dir, file):
 
 def detect_gpus():
     """Graphics adapters Windows reports, split into discrete (NVIDIA / Radeon RX) and integrated (in the CPU)."""
-    global _gpus
-    if _gpus is not None:
+    global _gpus, _gpu_expiry
+    if _gpus is not None and time.monotonic() < _gpu_expiry:
         return _gpus
+
+    def query(cmd):
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, errors="replace",
+                                    timeout=4, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if result.returncode == 0:
+                return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+        except (OSError, subprocess.SubprocessError):
+            pass
+        return []
+
     names = []
     if os.name == 'nt':
-        try:
-            out = subprocess.run(['powershell', '-NoProfile', '-Command',
-                                  '(Get-CimInstance Win32_VideoController).Name'],
-                                 capture_output=True, text=True, timeout=15,
-                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout
-            names = [line.strip() for line in out.splitlines() if line.strip()]
-        except (OSError, subprocess.SubprocessError):
-            names = []
+        names = query(['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'])
+        for name in query(['powershell.exe', '-NoProfile', '-Command',
+                           '(Get-CimInstance Win32_VideoController).Name']):
+            if name not in names:
+                names.append(name)
     discrete = [n for n in names if 'NVIDIA' in n.upper() or re.search(r'RADEON.*\b(RX|PRO)\b', n.upper())]
     integrated = [n for n in names if n not in discrete and 'BASIC' not in n.upper()]
+    _gpu_expiry = time.monotonic() + 30 if discrete or integrated else 0.0
     _gpus = {'discrete': discrete, 'integrated': integrated,
              'optimus': any('NVIDIA' in n.upper() for n in discrete) and bool(integrated)}
     return _gpus
@@ -131,9 +143,11 @@ def sim_python(root):
 
 
 def launch(root, data_dir, settings):
-    global _process
+    global _process, _process_mode
     with _lock:
         if _process is not None and _process.poll() is None:
+            if settings.get('mode') == 'scripted' and _process_mode != 'scripted':
+                raise ValueError('Simulator đang mở ở chế độ khác. Hãy đóng simulator trước khi chạy bộ điều khiển.')
             return {"ok": True, "already_running": True, "pid": _process.pid}
         sim_dir = Path(root) / "stimulate" / "stimulate"
         script = sim_dir / "collect_ui.py"
@@ -162,6 +176,10 @@ def launch(root, data_dir, settings):
             # Laptops with NVIDIA Optimus: choose which GPU renders MuJoCo (Intel UHD: ~175 ms per frame for 3 cams, RTX: ~7 ms)
             env["SHIM_MCCOMPAT"] = GPU_MODES[gpu]
             env.update(extra_env)
+            env['SKYNEX_LANGUAGE'] = LANGUAGE
+            if settings.get('mode') in ('scripted','policy'):
+                from sim_web_bridge import prepare
+                env['SKYNEX_SIM_WEB_TOKEN'] = prepare()
             Path(data_dir).mkdir(parents=True, exist_ok=True)
             logfile = Path(data_dir) / "simulator_launch.log"
             with logfile.open("w", encoding="utf-8") as log:
@@ -173,8 +191,9 @@ def launch(root, data_dir, settings):
                 )
 
         def started(logfile, process):
-            global _process
+            global _process, _process_mode
             _process = process
+            _process_mode = settings.get('mode') or 'collect'
             time.sleep(1)
             if process.poll() is not None:
                 detail = logfile.read_text(encoding="utf-8", errors="replace")[-1200:]
@@ -188,6 +207,11 @@ def launch(root, data_dir, settings):
             # all cameras, so any model camera can be mapped to any of them (only the mapped ones are sent)
             args = layout_args + ['--cams', ','.join(SIM_CAMERAS)]
             return started(*spawn(args, env))
+
+        if settings.get('mode') == 'scripted':
+            env = {**layout_env, 'SKYNEX_SCENE_MODE': 'scripted', 'SKYNEX_RUN_SECONDS': str(int(settings.get('duration') or 0)),
+                   'SKYNEX_LAUNCH_AT': f'{time.time():.3f}'}
+            return started(*spawn(layout_args, env))
 
         if settings.get('mode') == 'setup':
             scene_name = str(settings.get('scene_name') or '').strip()

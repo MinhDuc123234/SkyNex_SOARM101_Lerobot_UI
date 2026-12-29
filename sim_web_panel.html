@@ -1,0 +1,101 @@
+<style>
+body.simulator-mode main > div:first-child > :not([data-sim-web]) {display:none!important}
+body.simulator-mode [data-path="main"] {background:transparent!important;border-color:transparent!important}
+body.simulator-mode [data-sim-nav] {background:#23364a!important;color:#b6f1df!important;border-color:#476578!important}
+[data-sim-nav][aria-disabled="true"] {opacity:.55;cursor:not-allowed}
+.sim-web{width:88%;max-width:1320px;margin:16px auto 0;box-sizing:border-box;background:#0b1628;border:1px solid #344b61;border-radius:12px;padding:8px;color:#e1edf8;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sim-web[hidden]{display:none!important}
+.sim-web-main{position:relative;background:#203954;border:1px solid #3a5268;border-radius:6px;overflow:hidden;height:clamp(260px,44vh,500px);display:flex;align-items:center;justify-content:center}
+.sim-web-main>img{width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+.sim-web-main>img:active{cursor:grabbing}.sim-web-main>img:not([src]){display:none}
+.sim-web-hud{position:absolute;left:12px;top:10px;color:#f0f5ff;text-shadow:0 1px 3px #000;pointer-events:none}
+.sim-web-hud strong{display:block;font-size:16px;line-height:1.4}.sim-web-hud span{font:11px Consolas,monospace}
+.sim-web-gripper{position:absolute;top:10px;right:10px;width:clamp(120px,14%,180px);background:#091a25;border:2px solid #4ed3b5;pointer-events:none}
+.sim-web-gripper-head{padding:3px 6px;color:#92f0d6;font:10px Consolas,monospace}
+.sim-web-gripper img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
+.sim-web-gripper .sim-web-gripper-status{min-height:26px;padding:4px 6px;color:#ffe4a3;font-size:11px;font-weight:600;white-space:pre-line}
+.sim-web-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(260px,1.7fr);gap:5px;align-items:stretch}
+.sim-web-camera{position:relative;align-self:stretch;min-width:0;box-sizing:border-box;background:#101e30;border:2px solid #30465c;border-radius:4px;overflow:hidden;cursor:zoom-in}
+.sim-web-camera::before{content:'';display:block;padding-top:75%}
+.sim-web-camera span{position:absolute;z-index:1;top:5px;left:5px;max-width:calc(100% - 10px);padding:2px 5px;border-radius:3px;background:rgba(7,16,29,.72);color:#e3edf7;text-shadow:0 1px 2px #000;font:10px Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.sim-web-camera img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}.sim-web-camera img:not([src]){visibility:hidden}
+.sim-web-controls-panel{background:#17283d;border:1px solid #36506a;padding:8px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.sim-web-controls-title{color:#83d9c1;font-size:11px;font-weight:700}.sim-model-timing{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border:1px solid #3b6570;border-radius:5px;background:#102b33;padding:5px 8px;font-size:11px;color:#c5d9de;font-variant-numeric:tabular-nums}.sim-model-timing[hidden]{display:none}.sim-model-timing>strong{grid-column:1/-1;color:#8be0c4;font-size:12px}.sim-model-message{grid-column:1/-1;color:#dce8ed;line-height:1.35}.sim-model-message:empty{display:none}.sim-model-timing>div{display:flex;justify-content:space-between;gap:8px}.sim-model-timing b{color:#f0f5ff}.sim-web-status{font-size:11px;color:#c9d7e7;min-height:16px}
+.sim-web-keys{font-size:10px;color:#8fa6ba}
+.sim-web-lock-note{padding:6px 8px;border-left:2px solid #e9b45d;background:#2b2931;color:#f0d8a7;font-size:10px}.sim-web-lock-note[hidden]{display:none}
+.sim-web-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.sim-web-controls button,.sim-web-close{border:0;border-radius:3px;background:#293e56;color:#edf5fb;padding:5px 4px;font-size:11px;cursor:pointer}
+.sim-web-controls button:hover,.sim-web-close:hover{background:#3b5670}.sim-web-controls button:disabled{opacity:.45;cursor:not-allowed}
+.sim-web-controls button[data-action=run],.sim-web-controls button[data-action=resume]{background:#b7efd9;color:#12372e;font-weight:700}
+.sim-web-dock{border:1px solid #36506a;border-radius:6px;background:#101e30;overflow:hidden}
+.sim-web-dock>summary{list-style:none;cursor:pointer;padding:8px 10px;color:#83d9c1;font-size:11px;font-weight:700;border-bottom:1px solid #30465c}
+.sim-web-dock>summary::-webkit-details-marker{display:none}
+.sim-web-detail-tabs{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid #30465c;overflow-x:auto}
+.sim-web-detail-tabs button{border:0;border-radius:4px;background:#1b2d43;color:#b9cadb;padding:6px 12px;white-space:nowrap;cursor:pointer}
+.sim-web-detail-tabs button[aria-selected=true]{background:#31566a;color:#b7efd9}
+.sim-web-detail-panel{padding:8px 10px;overflow:auto}
+.sim-web-detail-panel[hidden]{display:none}
+.sim-web-detail-panel table{width:100%;border-collapse:collapse;font:11px Consolas,monospace}
+.sim-web-detail-panel th,.sim-web-detail-panel td{text-align:left;padding:5px 8px;border-bottom:1px solid #263c52}
+.sim-web-detail-panel th{color:#a9c0d3;font-weight:600}.sim-web-detail-panel td{color:#e1edf8}
+.sim-monitor-status{margin:8px 0 0;color:#9fb2c5;font-size:11px}.sim-monitor-joints{margin-top:10px;color:#a9c0d3;font-size:11px}.sim-monitor-joints summary{cursor:pointer;margin-bottom:8px}
+.sim-web-detail-leader{color:#c9d7e7;font-size:11px;margin:0 0 7px;white-space:pre-line}
+.sim-web-detail-cards{display:flex;flex-wrap:wrap;gap:8px}
+.sim-web-detail-card{min-width:145px;background:#17283d;border:1px solid #2d455d;border-radius:5px;padding:8px 10px;color:#c9d7e7;font-size:11px}
+.sim-web-detail-card strong{display:block;color:#83d9c1;font-size:10px;text-transform:uppercase;margin-bottom:4px}
+
+.sim-web-zoom{border:1px solid #456278;border-radius:12px;background:#101c30;color:#edf5fb;padding:14px;width:min(900px,92vw)}
+.sim-web-zoom::backdrop{background:#000b}.sim-web-zoom img{width:100%;max-height:75vh;object-fit:contain}.sim-web-zoom button{float:right;margin-bottom:8px}
+@media(max-width:900px){.sim-web-bottom{grid-template-columns:repeat(3,minmax(0,1fr))}.sim-web-controls-panel{grid-column:1/-1}.sim-web-main{height:clamp(240px,40vh,420px)}}
+</style>
+<section class="sim-web" data-sim-web hidden aria-label="Simulator">
+ <div class="sim-web-main">
+  <img data-image="scene" alt="Simulation scene">
+  <div class="sim-web-hud"><strong data-role="heading">Simulator</strong><span data-role="hud"></span></div>
+  <div class="sim-web-gripper"><div class="sim-web-gripper-head">Gripper camera - preview</div><img data-image="gripper" alt="Gripper camera"><div class="sim-web-gripper-status" data-role="gripper-status"></div></div>
+  <span data-role="waiting">Waiting for simulator...</span>
+ </div>
+ <div class="sim-web-bottom">
+  <div class="sim-web-camera"><span>observation.images.top</span><img data-image="top" alt="Top camera"></div>
+  <div class="sim-web-camera"><span>observation.images.side</span><img data-image="side" alt="Side camera"></div>
+  <div class="sim-web-camera"><span>observation.images.opposite</span><img data-image="opposite" alt="Opposite camera"></div>
+  <div class="sim-web-controls-panel">
+   <div class="sim-web-controls-title">SIM CONTROL</div><div class="sim-model-timing" data-role="policy-timing" hidden><strong data-role="policy-phase">Preparing model...</strong><small data-role="policy-message" class="sim-model-message" role="status"></small><div><span>Model load wait</span><b data-role="policy-load-time">00:00</b></div><div><span>Run time remaining</span><b data-role="policy-remaining">--:--</b></div></div><div class="sim-web-status" data-role="status" role="status">Connecting to simulator...</div><div class="sim-web-lock-note" data-role="object-lock" hidden>Object movement is locked while the model is active. Stop the model to move objects.</div>
+   <div class="sim-web-controls">
+    <button type="button" data-action="run">Run</button><button type="button" data-action="resume">Run</button>
+    <button type="button" data-action="pause">Pause</button><button type="button" data-action="reset">Reset scene</button>
+    <button type="button" data-action="rest" title="Stop the model and return the arm to rest">Stop &amp; return</button><button type="button" data-action="vision">YOLO models</button><button type="button" data-action="yolo_toggle" aria-pressed="false" title="Turn YOLO detection on or off for the top camera">YOLO: Off</button>
+    <button type="button" data-action="pin">Pin positions</button><button type="button" data-action="start_layout">Opening layout</button>
+    <button type="button" data-action="rerun" title="Put the scene back and run again with the same settings">Reset &amp; rerun</button>
+   </div>
+   <div class="sim-web-keys">Space: pause / continue · R: reset scene (while paused)</div>
+  </div>
+ </div>
+ <details class="sim-web-dock" data-role="details" open>
+  <summary>SIMULATOR DETAILS</summary>
+  <div class="sim-web-detail-tabs" role="tablist" aria-label="Simulator settings">
+   <button type="button" role="tab" aria-selected="true" data-detail-tab="monitor">Monitor</button>
+   <button type="button" role="tab" aria-selected="false" data-detail-tab="record">Record</button>
+   <button type="button" role="tab" aria-selected="false" data-detail-tab="mapping">Mapping</button>
+   <button type="button" role="tab" aria-selected="false" data-detail-tab="scene">Scene</button>
+  </div>
+  <section class="sim-web-detail-panel sim-monitor" role="tabpanel" data-detail-panel="monitor">
+   <div data-monitor-anchor></div>
+   <p class="sim-monitor-status" data-monitor-status role="status">Waiting for a model run...</p>
+   <details class="sim-monitor-joints"><summary>Joint details</summary>
+    <p class="sim-web-detail-leader" data-detail-leader>Waiting for joint telemetry...</p>
+    <table><thead><tr><th>Joint</th><th>Leader</th><th>Target</th><th>Actual</th></tr></thead><tbody data-detail-rows="joints"></tbody></table>
+   </details>
+  </section>
+  <section class="sim-web-detail-panel" role="tabpanel" data-detail-panel="record" hidden>
+   <div class="sim-web-detail-cards"><div class="sim-web-detail-card"><strong>State</strong><span data-record="state">--</span></div><div class="sim-web-detail-card"><strong>Episode</strong><span data-record="episode">--</span> / <span data-record="episodes">--</span></div><div class="sim-web-detail-card"><strong>Frames</strong><span data-record="frames">--</span></div></div>
+  </section>
+  <section class="sim-web-detail-panel" role="tabpanel" data-detail-panel="mapping" hidden>
+   <table><thead><tr><th>Joint</th><th>Sign</th><th>Offset</th></tr></thead><tbody data-detail-rows="mapping"></tbody></table>
+  </section>
+  <section class="sim-web-detail-panel" role="tabpanel" data-detail-panel="scene" hidden>
+   <div class="sim-web-detail-cards"><div class="sim-web-detail-card"><strong>Black tray (m)</strong><span data-scene="black">--</span></div><div class="sim-web-detail-card"><strong>Brown tray (m)</strong><span data-scene="brown">--</span></div><div class="sim-web-detail-card"><strong>Lamps</strong><span data-scene="lamps">--</span></div></div>
+  </section>
+ </details>
+ <dialog class="sim-web-zoom" data-role="zoom"><button type="button" class="sim-web-close" data-role="zoom-close">Close</button><img data-role="zoom-image" alt="Camera preview"></dialog>
+</section>

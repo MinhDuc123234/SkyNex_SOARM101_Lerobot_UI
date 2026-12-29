@@ -121,7 +121,7 @@
  let pendingOpen=null,list=[],sel=null,eps=null,epIndex=0,data=null,user='',job=null,timer=null,remoteTimer=null,marked=new Set(),hidden=new Set(),loadedOnce=false,pendingSelect=null;
  async function call(url,body){const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(r.status===404)throw new Error('SkyNex đang chạy bản cũ chưa có chức năng này. Hãy tắt SkyNex rồi mở lại.');if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
  const q=root=>'root='+encodeURIComponent(root);
- const kind=d=>d.sim_problem?(d.cameras.some(c=>c.startsWith('cam_'))?'real':'other'):'sim';
+ const kind=d=>d.sim_problem?'other':'sim';
  const shortName=d=>d.repo.startsWith('local/')?d.repo.slice(6):d.repo;
  function setTab(t){rootEl.querySelectorAll('.dsm-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['preview','upload','merge'].forEach(x=>$('dsm-tab-'+x).hidden=x!==t);if(t!=='preview')pause();if(t==='upload')checkRemote();if(t==='merge')renderMerge()}
  // ---------------------------------------------------------------- list
@@ -130,9 +130,9 @@
    else if(sel&&!list.find(x=>x.root===sel.root)){sel=null;$('dsm-detail').hidden=true;$('dsm-empty').hidden=false}
   }catch(e){$('dsm-list').innerHTML='<p class="collect-muted">'+esc(e.message)+'</p>'}}
  function renderList(){const f=$('dsm-filter').value.trim().toLowerCase();const items=list.filter(d=>!f||d.repo.toLowerCase().includes(f)||(d.task||'').toLowerCase().includes(f));
-  const groups=[['sim','Từ simulator'],['real','Từ robot thật'],['other','Khác']];let h='';
+  const groups=[['sim','Từ simulator'],['other','Khác']];let h='';
   for(const [k,label] of groups){const g=items.filter(d=>kind(d)===k);if(!g.length)continue;h+='<div class="dsm-group">'+label+' · '+g.length+'</div>';
-   h+=g.map(d=>'<button type="button" class="dsm-item'+(sel&&sel.root===d.root?' on':'')+'" data-root="'+esc(d.root)+'"><b>'+esc(shortName(d))+'</b><small>'+d.episodes+' episode · '+esc(d.fps)+' fps · '+(d.size_mb>=1000?(d.size_mb/1000).toFixed(1)+' GB':d.size_mb+' MB')+'</small><small>'+(d.upload&&d.upload.started?'<span class="dsm-tag warn">upload dở</span>':'')+'<span class="dsm-tag '+k+'">'+(k==='sim'?'simulator':k==='real'?'robot thật':'khác')+'</span>'+esc(d.cameras.join(', '))+'</small></button>').join('')}
+   h+=g.map(d=>'<button type="button" class="dsm-item'+(sel&&sel.root===d.root?' on':'')+'" data-root="'+esc(d.root)+'"><b>'+esc(shortName(d))+'</b><small>'+d.episodes+' episode · '+esc(d.fps)+' fps · '+(d.size_mb>=1000?(d.size_mb/1000).toFixed(1)+' GB':d.size_mb+' MB')+'</small><small>'+(d.upload&&d.upload.started?'<span class="dsm-tag warn">upload dở</span>':'')+'<span class="dsm-tag '+k+'">'+(k==='sim'?'simulator':'khác')+'</span>'+esc(d.cameras.join(', '))+'</small></button>').join('')}
   $('dsm-list').innerHTML=h||'<p class="collect-muted">Không có dataset nào'+(f?' khớp':'')+'.</p>';
   $('dsm-list').querySelectorAll('.dsm-item').forEach(b=>b.addEventListener('click',()=>select(b.dataset.root)))}
  async function select(root,tab){const d=list.find(x=>x.root===root);if(!d)return;sel=d;marked.clear();renderList();$('dsm-empty').hidden=true;$('dsm-detail').hidden=false;
@@ -172,7 +172,7 @@
   $('dsm-legend').querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>{const j=Number(c.dataset.j);c.checked?hidden.delete(j):hidden.add(j);drawChart()}))}
  function drawChart(){const c=$('dsm-chart'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,r.width,r.height);
   const W=r.width,H=r.height,L=38,R=8,T=8,B=20;g.font='11px sans-serif';g.fillStyle='#7f8ea3';
-  if(!data||!data.t.length){g.fillText(sel?'Đang tải dữ liệu khớp…':'',L,H/2);return}
+  if(!data||!data.t.length){g.fillText(sel?(window.robotStudioI18n?.t('Đang tải dữ liệu khớp…')||'Đang tải dữ liệu khớp…'):'',L,H/2);return}
   let lo=Infinity,hi=-Infinity;data.names.forEach((_,j)=>{if(hidden.has(j))return;for(const row of data.state){lo=Math.min(lo,row[j]);hi=Math.max(hi,row[j])}for(const row of data.action){lo=Math.min(lo,row[j]);hi=Math.max(hi,row[j])}});
   if(!isFinite(lo)){lo=-1;hi=1}if(hi-lo<1){hi+=1;lo-=1}const pad=(hi-lo)*0.06;lo-=pad;hi+=pad;const tmax=Math.max(dur(),data.t[data.t.length-1]||1);
   const X=v=>L+(W-L-R)*v/tmax,Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
@@ -180,7 +180,7 @@
   for(let s=0;s<=tmax;s+=Math.max(1,Math.ceil(tmax/10))){g.fillText(s+'s',X(s)-6,H-5)}
   data.names.forEach((_,j)=>{if(hidden.has(j))return;[['state',[]],['action',[5,4]]].forEach(([key,dash])=>{g.setLineDash(dash);g.strokeStyle=COLORS[j%6];g.globalAlpha=key==='state'?0.95:0.7;g.lineWidth=1.4;g.beginPath();data[key].forEach((row,i)=>{const x=X(data.t[i]),y=Y(row[j]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()})});
   g.setLineDash([]);g.globalAlpha=1;const x=X(t());g.strokeStyle='#ffffffb0';g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke()}
- window.addEventListener('resize',()=>{if(dlg.open)drawChart()});
+ window.addEventListener('resize',()=>{if(dlg.open)drawChart()});document.addEventListener('robot-studio-language-change',()=>{if(dlg.open)drawChart()});
  // ---------------------------------------------------------------- delete episodes
  $('dsm-clean-clear').addEventListener('click',()=>{marked.clear();renderEps()});
  $('dsm-clean-go').addEventListener('click',async()=>{if(!sel||!marked.size)return;const name=$('dsm-clean-name').value.trim();

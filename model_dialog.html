@@ -1,36 +1,8 @@
 <style>
-#model-dialog, #remove-dialog { width: min(32rem, calc(100% - 2rem)); padding: 0; border: 1px solid #2d3449; border-radius: 0.75rem; background: #131b2e; color: #dae2fd; box-shadow: 0 24px 80px rgba(0,0,0,.55); }
-#model-dialog::backdrop, #remove-dialog::backdrop { background: rgba(3, 8, 19, .75); }
+#remove-dialog { width: min(32rem, calc(100% - 2rem)); padding: 0; border: 1px solid #2d3449; border-radius: 0.75rem; background: #131b2e; color: #dae2fd; box-shadow: 0 24px 80px rgba(0,0,0,.55); }
+#remove-dialog::backdrop { background: rgba(3, 8, 19, .75); }
 </style>
-<dialog id="model-dialog" aria-labelledby="model-dialog-title" aria-describedby="model-dialog-description">
-  <form id="model-form" class="p-space-xl flex flex-col gap-space-lg">
-    <div class="flex items-start justify-between gap-space-md">
-      <div class="flex items-start gap-space-md">
-        <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0"><span id="model-dialog-icon" class="material-symbols-outlined text-[20px]">cloud_download</span></div>
-        <div><h2 id="model-dialog-title" class="font-headline-sm text-headline-sm font-medium"></h2><p id="model-dialog-description" class="text-body-sm text-on-surface-variant mt-1"></p></div>
-      </div>
-      <button type="button" id="model-dialog-close" aria-label="Đóng" class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">close</span></button>
-    </div>
-    <div class="flex flex-col gap-space-xs">
-      <label id="model-input-label" for="model-input" class="font-label-sm text-label-sm text-on-surface-variant"></label>
-      <input id="model-input" name="value" required autocomplete="off" spellcheck="false" class="w-full bg-surface-container-lowest border border-surface-container-highest rounded-lg px-space-md py-space-sm text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary" />
-      <p id="model-input-hint" class="text-label-sm text-outline mt-1"></p>
-    </div>
-    <div class="flex flex-col gap-space-xs">
-      <label for="model-name" class="font-label-sm text-label-sm text-on-surface-variant">Đặt tên riêng cho model <span class="text-outline">(không bắt buộc)</span></label>
-      <input id="model-name" name="name" maxlength="120" autocomplete="off" placeholder="Nhập tên riêng hoặc để trống dùng tên gốc" class="w-full bg-surface-container-lowest border border-surface-container-highest rounded-lg px-space-md py-space-sm text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary" />
-    </div>
-    <fieldset class="model-kind-pick"><legend class="font-label-sm text-label-sm text-on-surface-variant">Model này chạy trên</legend>
-      <label><input type="radio" name="model-kind" value="real" checked><span><b>Robot thật</b><small>Follower thật + camera thật</small></span></label>
-      <label><input type="radio" name="model-kind" value="sim"><span><b>Mô phỏng (sim)</b><small>Train từ dataset sim · bấm chạy sẽ tự mở sim</small></span></label>
-    </fieldset>
-    <p id="model-error" role="alert" class="hidden rounded-lg bg-error-container text-on-error-container p-space-sm text-body-sm"></p>
-    <div class="flex justify-end gap-space-sm pt-space-xs">
-      <button id="model-cancel" type="button" class="px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface text-label-md hover:bg-surface-container-highest">Hủy</button>
-      <button id="model-submit" type="submit" class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary text-on-primary font-label-md text-label-md font-medium hover:bg-primary-fixed-dim disabled:opacity-50"><span id="model-submit-icon" class="material-symbols-outlined text-[16px]"></span><span id="model-submit-text"></span></button>
-    </div>
-  </form>
-</dialog>
+
 
 <style>.library-sections{display:flex;flex-direction:column;gap:22px}.library-group{container-type:inline-size;min-width:0;padding:20px;border:1px solid #27324a;border-radius:14px;background:#0d172b}.library-group-heading{display:flex;align-items:start;justify-content:space-between;gap:16px;cursor:pointer;list-style:none}.library-group-heading::-webkit-details-marker{display:none}.library-group[open] .library-group-heading{margin-bottom:16px}.library-group-heading:focus-visible{outline:2px solid #ffc174;outline-offset:5px;border-radius:4px}.library-group-heading h2{font-size:18px;font-weight:600;color:#dae2fd;margin:4px 0}.library-group-heading p,.library-empty{font-size:13px;color:#a5acc0}.library-heading-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}.library-chevron{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #354159;border-radius:50%;color:#aebbd2;font-size:0;transition:background .2s,border-color .2s,color .2s}.library-chevron::after{content:'';width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(2px) rotate(225deg);transition:transform .2s}.library-group[open] .library-chevron::after{transform:translateY(-2px) rotate(45deg)}.library-group-heading:hover .library-chevron{background:#243148;border-color:#53637d;color:#ffc174}.library-eyebrow{font-size:10px;letter-spacing:.12em;color:#ffc174}.library-count{border-radius:999px;padding:5px 10px;background:#202c43;color:#b9c5de;font-size:12px;white-space:nowrap}.library-empty{border:1px dashed #334058;border-radius:10px;padding:22px;text-align:center}.model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:stretch}@container (max-width:850px){.model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:560px){.model-grid{grid-template-columns:minmax(0,1fr)}}.library-group .model-card{min-width:0;background:#19263d;border:1px solid #31415a}.library-group .model-card:hover{background:#20314a;border-color:#4c607b}.library-group .model-actions{background:transparent}.model-remove{border:0;background:transparent;color:#a08e7a;cursor:pointer;padding:4px;border-radius:6px}.model-remove:hover{color:#ffb4ab;background:#2d3449}.model-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.model-actions select{min-width:0;flex:1 1 140px}.prepare-button:disabled{opacity:.45;cursor:not-allowed}</style>
 <style>
@@ -56,10 +28,3 @@
   <div class="flex justify-end gap-space-sm"><button id="remove-cancel" type="button" class="px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface text-label-md">Hủy</button><button id="remove-submit" type="submit" class="px-space-md py-space-sm rounded-lg bg-error-container text-on-error-container text-label-md">Xóa model và file</button></div>
  </form>
 </dialog>
-
-<style>
-.model-kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}.model-kinds button{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #2d3a4d;border-radius:12px;background:#131b2e;color:#c7d2e4;text-align:left;cursor:pointer}.model-kinds button:hover{border-color:#4a5d78}.model-kinds button.on{border-color:#68d6c1;background:#152e34;color:#eafff9}.model-kinds button[data-kind=real].on{border-color:#ffc174;background:#2b251b;color:#fff1d8}.model-kinds b,.model-kinds small{display:block}.model-kinds small{font-size:12px;color:#9fb0c4;margin-top:2px}.model-kinds em{margin-left:auto;font-style:normal;font-size:13px;padding:2px 10px;border-radius:99px;background:#0b1326;color:#dae2fd}.model-kinds .material-symbols-outlined{font-size:26px}
-.kind-badge{display:inline-flex;align-items:center;gap:4px;width:max-content;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.02em}.kind-badge[data-kind=real]{background:#3a2e17;color:#ffc174}.kind-badge[data-kind=sim]{background:#14393a;color:#7fe0c4}.kind-switch{border:0;background:none;color:#8ea3bd;font-size:12px;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}.kind-switch:hover{color:#dae2fd}
-.model-kind-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}.model-kind-pick legend{margin-bottom:6px}.model-kind-pick label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #2d3a4d;border-radius:10px;cursor:pointer}.model-kind-pick label:has(input:checked){border-color:#68d6c1;background:#152e34}.model-kind-pick b,.model-kind-pick small{display:block}.model-kind-pick small{font-size:11px;color:#9fb0c4}.model-kind-pick input{margin-top:3px;accent-color:#68d6c1}
-@media(max-width:800px){.model-kinds,.model-kind-pick{grid-template-columns:1fr}}
-</style>

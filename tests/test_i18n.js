@@ -39,3 +39,12 @@ test('switches existing and changing text without reloading or changing commands
  line.nodeValue='Đang ghi';observer([{type:'characterData',target:line}]);assert.equal(line.nodeValue,'Recording');
  button.listeners.click();assert.match(button.innerHTML,/data-flag="vn"/);assert.equal(line.nodeValue,'Đang ghi');assert.equal(store['robot-studio-language'],'vi');assert.equal(events.length,2);
 });
+
+test('translates simulator texts and messages with changing parts in both directions',()=>{
+ const {translate}=require('../i18n.js');
+ assert.equal(translate('Đã gộp xong: 7 episode, 90 frame','en'),'Merged: 7 episodes, 90 frames');
+ assert.equal(translate('Mất kết nối simulator: Simulator đã đóng','en'),'Lost connection to the simulator: Simulator closed');
+ assert.equal(translate('Lamp 2: Right 5mm · Up 3mm','vi'),'Đèn 2: Phải 5mm · Lên 3mm');
+ assert.equal(translate('Stop & return','vi'),'Dừng & về nghỉ');
+ assert.equal(translate('my_dataset','en'),'my_dataset');
+});

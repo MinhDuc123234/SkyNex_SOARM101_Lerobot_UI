@@ -37,7 +37,8 @@ def read():
     return result
 def checkpoints(root):
     root=Path(root)
-    paths=[root/"config.json",*sorted(root.glob("checkpoints/*/pretrained_model/config.json")),*sorted(root.glob("*/pretrained_model/config.json"))]
+    from local_model_browser import find_checkpoint_folders
+    paths=[folder/"config.json" for folder in find_checkpoint_folders(root)] if root.is_dir() else []
     result=[]; seen=set()
     for p in paths:
         try:
@@ -271,6 +272,13 @@ def dismiss_job(job):
         save_jobs()
 
 def add_language_switch(html):
+    def simulator_nav(match):
+        attrs=match.group(1)
+        attrs=re.sub(r'data-path="check-device"', 'data-path="simulator" data-sim-nav aria-disabled="true"', attrs)
+        attrs=re.sub(r'href="[^"]*"', 'href="/"', attrs)
+        attrs=re.sub(r'\saria-current="page"', '', attrs)
+        return '<a'+attrs+'>Simulator</a>'
+    html=re.sub(r'<a\b([^>]*data-path="check-device"[^>]*)>.*?</a>',simulator_nav,html,count=1,flags=re.S)
     html=html.replace('</head>','<title>SkyNex</title></head>',1)
     marker='>v0.7</span>'
     button='>v0.7</span><button id="language-switch" type="button" aria-label="Tiếng Việt · Switch to English" title="Tiếng Việt · Switch to English"><svg data-flag="vn" viewBox="0 0 30 20" aria-hidden="true"><path fill="#da251d" d="M0 0h30v20H0z"/><path fill="#ffeb00" d="m15 3 1.65 5.05h5.31l-4.3 3.12 1.64 5.05L15 13.1l-4.3 3.12 1.64-5.05-4.3-3.12h5.31z"/></svg></button>'
@@ -283,69 +291,25 @@ def page():
     h=re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com[^>]*>', "", h)
     h=re.sub(r'<link[^>]*href="https://fonts\.gstatic\.com[^>]*>', "", h)
     h=h.replace('<script src="https://cdn.tailwindcss.com"></script>', '<link rel="stylesheet" href="/assets/fonts.css"><script src="/assets/tailwind.js"></script>')
-    # Put import actions in their own panel and remove the policy filter chips.
+    # Keep the search control; models are supplied with SkyNex.
     start=h.index('<div class="flex items-center gap-space-sm shrink-0">',h.index("<!-- Header / Action Strip -->"))
     end=h.index('</div>\n</section>',start)+len('</div>')
-    actions=h[start:end]
     h=h[:start]+h[end:]
-    panel=(ROOT/"library_controls.html").read_text(encoding="utf-8").replace("<!--ACTIONS-->",actions)
+    panel=(ROOT/"library_controls.html").read_text(encoding="utf-8").replace("<!--ACTIONS-->","")
     marker=h.index("<!-- Filter & Controls Toolbar -->")
-    tools=(ROOT/"robot_tools.html").read_text(encoding="utf-8")
     collect=(ROOT/"collect_data_ui.html").read_text(encoding="utf-8")
-    a=collect.index('<button class="collect-entry"')
-    b=collect.index('</button>',a)+len('</button>')
-    entry=collect[a:b]
-    collect=collect[:a]+collect[b:]
-    target='<button class="robot-tool" id="open-teleoperation"'
-    if tools.count(target)!=1: raise ValueError("Kh?ng t?m th?y n?t Teleoperation")
-    tools=tools.replace(target,entry+target,1)
     # The dataset manager lives in the "Dataset & Upload" tab of the Collect Data dialog.
     collect=collect.replace("<!--DATASET-MANAGER-->",(ROOT/"dataset_manager_ui.html").read_text(encoding="utf-8"),1)
-    h=h[:marker]+tools+collect+panel+"""
-<div id="notice" role="status" class="hidden"></div><div class="model-kinds" role="tablist" aria-label="Loại model"><button type="button" role="tab" data-kind="real" class="on"><span class="material-symbols-outlined">precision_manufacturing</span><span><b>Model robot thật</b><small>Chạy Follower thật với camera thật</small></span><em id="kind-count-real">0</em></button><button type="button" role="tab" data-kind="sim"><span class="material-symbols-outlined">view_in_ar</span><span><b>Model mô phỏng (sim)</b><small>Train từ dataset sim · bấm chạy là sim tự mở</small></span><em id="kind-count-sim">0</em></button></div><div class="library-sections"><details class="library-group" open><summary class="library-group-heading"><div><span class="library-eyebrow">THƯ VIỆN CỦA BẠN</span><h2>Model đã thêm vào SkyNex</h2><p>Model tải từ Hugging Face hoặc import từ máy.</p></div><span class="library-heading-actions"><span id="studio-model-count" class="library-count"></span><span class="library-chevron" aria-hidden="true">⌄</span></span></summary><div id="models" class="model-grid"></div><p id="empty" class="library-empty" hidden>Chưa có model phù hợp trong SkyNex.</p></details><details class="library-group" id="lelab-group"><summary class="library-group-heading"><div><span class="library-eyebrow">KẾT NỐI LELAB</span><h2>Model có sẵn từ LeLab</h2><p>Đọc từ các job và model đã lưu trên máy, không sao chép thêm dữ liệu.</p></div><span class="library-heading-actions"><button type="button" id="lelab-path-button" class="lelab-path-button">Đường dẫn</button><span id="lelab-model-count" class="library-count" hidden></span><span id="lelab-chevron" class="library-chevron" aria-hidden="true" hidden>⌄</span></span></summary><div id="lelab-models" class="model-grid"></div><p id="lelab-empty" class="library-empty" hidden>Không tìm thấy model LeLab phù hợp trên máy.</p></details></div></div></main></div><script src="/studio.js"></script></body></html>"""
-    device=(ROOT/"device_body.html").read_text(encoding="utf-8")
-    camera_start=device.index('<section id="camera-section"')
-    camera_end=device.rindex("</section>")+len("</section>")
-    camera_section=device[camera_start:camera_end]
-    prepare=(ROOT/"prepare_dialog.html").read_text(encoding="utf-8").replace("<!--CAMERAS-->",camera_section)
-    h=h.replace('</head>', '<script type="importmap">{"imports":{"three":"/assets/so101/three.module.js"}}</script></head>')
-    h=h.replace('<script src="/studio.js"></script>', (ROOT/"model_dialog.html").read_text(encoding="utf-8")+(ROOT/"downloads_panel.html").read_text(encoding="utf-8")+prepare+(ROOT/"robot_dialogs.html").read_text(encoding="utf-8")+'<script src="/studio.js"></script><script src="/camera_controls.js"></script><script src="/inference_client.js"></script><script src="/inference_charts.js"></script><script src="/inference_settings_ui.js"></script><script src="/prepare_modal.js"></script><script src="/usb_connect.js"></script><script src="/calibration_status.js"></script><script src="/robot_tools.js"></script>')
-    h=h.replace('data-path="main" href="#"','data-path="main" href="/"').replace('data-path="check-device" href="#"','data-path="check-device" href="/device"')
+    h=h[:marker]+collect+panel+(ROOT/"sim_web_panel.html").read_text(encoding="utf8")+"""
+<div id="notice" role="status" class="hidden"></div><div class="library-sections"><details class="library-group" open><summary class="library-group-heading"><div><span class="library-eyebrow">THƯ VIỆN CỦA BẠN</span><h2>Model mô phỏng</h2><p>Model dùng để chạy robot giả lập.</p></div><span class="library-heading-actions"><span id="studio-model-count" class="library-count"></span><span class="library-chevron" aria-hidden="true">⌄</span></span></summary><div id="models" class="model-grid"></div><p id="empty" class="library-empty" hidden>Chưa có model mô phỏng trong SkyNex.</p></details></div></div></main></div><script src="/studio.js"></script></body></html>"""
+    prepare=(ROOT/"prepare_dialog.html").read_text(encoding="utf-8")
+    h=h.replace('<script src="/studio.js"></script>', (ROOT/"model_dialog.html").read_text(encoding="utf-8")+prepare+'<script src="/studio.js"></script><script src="/sim_web_view.js"></script><script src="/inference_client.js"></script><script src="/inference_charts.js"></script><script src="/inference_settings_ui.js"></script><script src="/prepare_modal.js"></script>')
+    h=h.replace('data-path="main" href="#"','data-path="main" href="/"')
     a=h.index('<div class="flex flex-col gap-space-xs px-space-sm py-space-sm rounded-lg bg-surface-container-lowest'); b=h.index('</aside>',a)
     h=h[:a]+'<div id="system" class="p-space-sm text-on-surface-variant">Đang kiểm tra môi trường…</div>'+h[b:]
     a=h.index('<header class='); b=h.index('</header>',a)+len('</header>')
     account=(ROOT/"hf_account.html").read_text(encoding="utf-8")  # Hugging Face login, top right
     return add_language_switch(h[:a]+'<header class="fixed top-0 left-64 right-0 h-14 bg-surface-dim z-40 px-space-xl flex items-center gap-space-md border-b border-surface-container-high text-on-surface-variant"><span>Workspace / SkyNex</span>'+account+'</header>'+h[b:])
-
-def device_page():
-    # Keep the actual Stitch device shell and its theme; replace demo content.
-    h=(ROOT/"stitch/device.html").read_text(encoding="utf-8")
-    h=re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com[^>]*>', "", h)
-    h=re.sub(r'<link[^>]*href="https://fonts\.gstatic\.com[^>]*>', "", h)
-    h=h.replace('<script src="https://cdn.tailwindcss.com"></script>', '<link rel="stylesheet" href="/assets/fonts.css"><script src="/assets/tailwind.js"></script>')
-    h=h.replace('data-path="main" href="#"','data-path="main" href="/"').replace('data-path="check-device" href="#"','data-path="check-device" href="/device"')
-    a=h.index('<div class="flex flex-col gap-space-xs px-space-sm py-space-sm rounded-lg bg-surface-container-lowest'); b=h.index('</aside>',a)
-    h=h[:a]+'<div id="system" class="p-space-sm text-on-surface-variant">Đang kiểm tra môi trường…</div>'+h[b:]
-    a=h.index('<header class='); b=h.index('</header>',a)+len('</header>')
-    h=h[:a]+'<header class="fixed top-0 left-64 right-0 h-14 bg-surface-dim z-40 px-space-xl flex items-center border-b border-surface-container-high text-on-surface-variant">Workspace / Check device</header>'+h[b:]
-    main=h.index('<main class=')
-    end=h.index('>',main)+1
-    return add_language_switch(h[:end]+(ROOT/"device_body.html").read_text(encoding="utf-8")+'</main></div><script src="/usb_connect.js"></script><script src="/device.js"></script><script src="/camera_controls.js"></script></body></html>')
-
-
-def prepare_page():
-    h=device_page()
-    a=h.index("<main class=")
-    content_start=h.index(">",a)+1
-    end=h.index("</main>",content_start)
-    device=(ROOT/"device_body.html").read_text(encoding="utf-8")
-    camera_start=device.index('<section id="camera-section"')
-    camera_end=device.rindex("</section>")+len("</section>")
-    cameras=device[camera_start:camera_end]
-    body=(ROOT/"prepare_body.html").read_text(encoding="utf-8").replace("<!--CAMERAS-->",cameras)
-    h=h[:content_start]+body+h[end:]
-    h=h.replace("Workspace / Check device","Workspace / Chuẩn bị chạy")
-    return h.replace('<script src="/device.js"></script>','<script src="/inference_client.js"></script><script src="/inference_charts.js"></script><script src="/inference_settings_ui.js"></script><script src="/prepare.js"></script>')
 
 def serial_ports():
     return [item['path'] for item in windows_serial_devices()]
@@ -477,6 +441,15 @@ teleoperation_process=None
 teleoperation_session={"state":"idle"}
 inference_process=None
 inference_session={"state":"idle"}
+inference_last_run=None  # arguments of the last started run, for "Reset & rerun"
+
+def record_inference_telemetry(session, telemetry):
+    if not isinstance(telemetry,dict):
+        return
+    history=session.setdefault('_telemetry_history',[])
+    history.append({'telemetry':telemetry,'command_fps':session.get('command_fps'),'camera_fps':session.get('camera_fps')})
+    if len(history)>200:
+        del history[:-200]
 
 SIM_RUN_CAMERAS=('top','side','opposite','wrist','front')
 def sim_run_cameras(checkpoint,mapping):
@@ -499,11 +472,12 @@ def sim_run_cameras(checkpoint,mapping):
     return roles,cams
 
 def inference_start(model_id,checkpoint,duration,prompt,fps=30,settings=None,target='real',sim=None):
-    global inference_process,inference_session
+    global inference_process,inference_session,inference_last_run
+    request={'model_id':model_id,'checkpoint':checkpoint,'duration':duration,'prompt':prompt,'fps':fps,'settings':settings,'target':target,'sim':sim if isinstance(sim,dict) else {}}
     if not isinstance(duration,int) or isinstance(duration,bool) or not 1<=duration<=3600: raise ValueError('Thời gian chạy phải từ 1 đến 3600 giây.')
     if not isinstance(prompt,str) or len(prompt)>2000: raise ValueError('Prompt không hợp lệ.')
     if not isinstance(fps,int) or isinstance(fps,bool) or not 1<=fps<=60: raise ValueError('FPS phải là số nguyên từ 1 đến 60.')
-    if target not in ('real','sim'): raise ValueError('Chọn chạy trên robot thật hoặc trong mô phỏng.')
+    if target != 'sim': raise ValueError('SkyNex chỉ hỗ trợ chạy model trong mô phỏng.')
     with lock:
         if inference_process is not None: raise ValueError('Một phiên model đang chạy.')
         model=next((item for item in available_models() if item.get('id')==model_id),None)
@@ -527,16 +501,20 @@ def inference_start(model_id,checkpoint,duration,prompt,fps=30,settings=None,tar
         from collect_sim_launcher import policy_sim
         layout=sim.get('layout') or ''
         if not isinstance(layout,str): raise ValueError('Bố trí cảnh không hợp lệ.')
+        mapping='leader' if sim.get('mapping')=='leader' else ''
         link=policy_sim(ROOT,DATA,{'gpu':sim.get('gpu') or 'auto','layout':layout})
-        port_arg,profile_arg='sim',json.dumps({'port':link['port'],'token':link['token'],'cameras':cams,'reset':sim.get('reset') is not False,'model':model['name']})
+        port_arg,profile_arg='sim',json.dumps({'port':link['port'],'token':link['token'],'cameras':cams,'reset':sim.get('reset') is not False,'mapping':mapping,'model':model['name']})
     else:
         port_arg,profile_arg=check['port'],check['profile']
     with lock:
         if inference_process is not None: raise ValueError('Một phiên model đang chạy.')
         session_id=uuid.uuid4().hex
-        process=subprocess.Popen([sys.executable,'-u',str(ROOT/'inference_worker.py'),checkpoint,port_arg,profile_arg,str(duration),prompt,str(fps),json.dumps(options)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,encoding='utf-8',bufsize=1)
+        worker_log=DATA/'inference_worker.log'  # what the model process prints, also when it dies without a message
+        with worker_log.open('w',encoding='utf-8') as errors:
+            process=subprocess.Popen([sys.executable,'-u','-X','faulthandler',str(ROOT/'inference_worker.py'),checkpoint,port_arg,profile_arg,str(duration),prompt,str(fps),json.dumps(options)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=errors,text=True,encoding='utf-8',bufsize=1)
         inference_process=process
-        inference_session={'id':session_id,'state':'loading','message':'Đang nạp model…'}
+        inference_last_run=request
+        inference_session={'id':session_id,'can_rerun':target=='sim','target':target,'duration':duration,'elapsed':0,'load_started_at':time.time(),'started_at':None,'updated_at':time.time(),'state':'loading','message':'Loading model...','_telemetry_history':[]}
     def listen():
         global inference_process
         try:
@@ -547,13 +525,21 @@ def inference_start(model_id,checkpoint,duration,prompt,fps=30,settings=None,tar
                 with lock:
                     if inference_session.get('id')!=session_id: continue
                     update={k:v for k,v in event.items() if k in ('state','message','cameras','elapsed','telemetry','command_fps','camera_fps')}
-                    if inference_session.get('state')=='stopping' and update.get('state') in ('loading','connecting','waiting','running'):
+                    update['updated_at']=time.time()
+                    if update.get('state')=='running' and not inference_session.get('started_at'):
+                        update['started_at']=time.time()
+                    if (inference_session.get('state')=='stopping' and update.get('state') in ('loading','connecting','waiting','running','paused') or
+                            inference_session.get('state')=='pausing' and update.get('state')=='running'):
                         update.pop('state',None);update.pop('message',None)
                     inference_session.update(update)
-            process.wait()
+                    record_inference_telemetry(inference_session,update.get('telemetry'))
+            code=process.wait()
             with lock:
                 if inference_session.get('id')==session_id:
                     if inference_session.get('state') not in ('stopped','error'):
+                        try:
+                            with worker_log.open('a',encoding='utf-8') as errors: errors.write(f'\nModel process exit code: {code}\n')
+                        except OSError: pass
                         inference_session.update(state='error',message='Tiến trình model đã dừng bất thường.')
                     inference_process=None
         finally:
@@ -563,10 +549,21 @@ def inference_start(model_id,checkpoint,duration,prompt,fps=30,settings=None,tar
     threading.Thread(target=listen,daemon=True).start()
     return {'id':session_id}
 
+def inference_rerun(session_id):
+    """Start the last finished model run again with the same settings, with the scene put back first."""
+    with lock:
+        last=inference_last_run
+        if not last or inference_session.get('id')!=session_id or inference_session.get('state') not in ('stopped','error'): raise ValueError('Không có lượt chạy nào để chạy lại.')
+    deadline=time.monotonic()+10  # the finished model process may still be closing
+    while inference_process is not None and time.monotonic()<deadline: time.sleep(.05)
+    return inference_start(**{**last,'sim':{**last['sim'],'reset':True}})
+
 def inference_command(session_id,command,images=None):
     with lock:
         if not inference_process or inference_session.get('id')!=session_id: raise ValueError('Phiên model không còn hoạt động.')
-        if command not in ('frame','stop','abort'): raise ValueError('Lệnh không hợp lệ.')
+        if command not in ('frame','stop','abort','pause','resume'): raise ValueError('Lệnh không hợp lệ.')
+        if command=='pause' and inference_session.get('state')!='running': raise ValueError('Model chưa chạy hoặc đang tạm dừng.')
+        if command=='resume' and inference_session.get('state')!='paused': raise ValueError('Model chưa được tạm dừng.')
         if command=='stop' and inference_session.get('state') in ('stopping','returning'):
             command='abort'
         if command=='frame':
@@ -574,8 +571,10 @@ def inference_command(session_id,command,images=None):
             if inference_session.get('state') not in ('waiting','running'): raise ValueError('Model chưa sẵn sàng nhận ảnh.')
             if not isinstance(images,dict) or any(k not in ('head','wrist','side') or not isinstance(v,str) or len(v)>1600000 for k,v in images.items()): raise ValueError('Ảnh camera không hợp lệ.')
         inference_process.stdin.write(json.dumps({'command':command,'images':images})+'\n');inference_process.stdin.flush()
-        if command=='stop': inference_session.update(state='stopping',message='Đang dừng model và chuẩn bị thu Follower…')
-        elif command=='abort': inference_session.update(state='stopping',message='Đang dừng Follower ngay…')
+        if command=='stop': inference_session.update(state='stopping',message='Đang dừng model và chuẩn bị đưa tay ảo về tư thế nghỉ…')
+        elif command=='abort': inference_session.update(state='stopping',message='Đang dừng tay ảo ngay…')
+        elif command=='pause': inference_session.update(state='pausing',message='Đang tạm dừng model…')
+        elif command=='resume': inference_session.update(state='resuming',message='Đang tiếp tục model…')
 
 def save_inference_csv(session_id,samples):
     with lock:
@@ -882,7 +881,7 @@ def inference_checkpoint_options(model_id,checkpoint_path):
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,format,*args):
-        if urlparse(self.path).path in ('/api/teleoperation-session','/api/inference-session','/api/inference-frame'): return
+        if urlparse(self.path).path in ('/api/teleoperation-session','/api/inference-session','/api/inference-frame','/api/sim-web','/api/sim-web-scene','/api/sim-web-frame','/api/sim-web-pointer'): return
         super().log_message(format,*args)
     def reply(self,code,data,kind="application/json; charset=utf-8"):
         raw=data if isinstance(data,bytes) else data.encode("utf-8")
@@ -911,13 +910,23 @@ class Handler(BaseHTTPRequestHandler):
                     if not chunk: break
                     self.wfile.write(chunk); left-=len(chunk)
         except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError): pass
+    def page_language(self):
+        """Language selected on the page (cookie written by i18n.js)."""
+        found=re.search(r"(?:^|;\s*)skynex-language=(vi|en)(?:;|$)",self.headers.get("Cookie",""))
+        return found.group(1) if found else "vi"
+    def remember_language(self):
+        """A simulator opened by this request uses the language of the page."""
+        import collect_sim_launcher
+        collect_sim_launcher.LANGUAGE=self.page_language()
     def do_GET(self):
         try:
             path=urlparse(self.path).path
+            if path in ("/api/sim-web", "/api/sim-web-scene") and not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?",self.headers.get("Host",""),re.IGNORECASE):
+                return self.js(403,{"error":"Invalid host."})
             if path=="/": self.reply(200,page(),"text/html; charset=utf-8")
-            elif path=="/device": self.reply(200,device_page(),"text/html; charset=utf-8")
-            elif path=="/prepare": self.reply(200,prepare_page(),"text/html; charset=utf-8")
-            elif path in ("/studio.js","/device.js","/prepare.js","/camera_controls.js","/prepare_modal.js","/robot_tools.js","/so101_viewer.js","/inference_client.js","/inference_charts.js","/inference_settings_ui.js","/usb_connect.js","/calibration_status.js","/i18n.js"): self.reply(200,(ROOT/path.lstrip("/")).read_bytes(),"text/javascript; charset=utf-8")
+            elif path in ("/device","/prepare"):  # old real-robot pages: SkyNex only runs the simulator now
+                self.send_response(302); self.send_header("Location","/"); self.send_header("Content-Length","0"); self.end_headers()
+            elif path in ("/sim_web_view.js","/studio.js","/prepare_modal.js","/inference_client.js","/inference_charts.js","/inference_settings_ui.js","/i18n.js"): self.reply(200,(ROOT/path.lstrip("/")).read_bytes(),"text/javascript; charset=utf-8")
             elif path=="/api/ports": self.js(200,serial_ports())
             elif path=="/api/port-devices": self.js(200,serial_port_devices())
             elif path=="/api/windows-port-devices": self.js(200,windows_serial_devices())
@@ -933,7 +942,12 @@ class Handler(BaseHTTPRequestHandler):
             elif path=="/api/teleoperation-session":
                 with lock:self.js(200,dict(teleoperation_session))
             elif path=="/api/inference-session":
-                with lock:self.js(200,dict(inference_session))
+                include_history=parse_qs(urlparse(self.path).query).get('history',['0'])[0]=='1'
+                with lock:
+                    payload={key:value for key,value in inference_session.items() if key!='_telemetry_history'}
+                    if include_history:
+                        payload['telemetry_history']=list(inference_session.get('_telemetry_history',[]))
+                self.js(200,payload)
             elif path=="/api/inference-devices":
                 from inference_settings import hardware_devices
                 self.js(200,hardware_devices())
@@ -977,7 +991,26 @@ class Handler(BaseHTTPRequestHandler):
                 self.js(200,detect_gpus())
             elif path=="/api/hf-account":
                 import collect_hub
-                self.js(200,collect_hub.account(refresh=q.get('refresh')=='1'))
+                query=parse_qs(urlparse(self.path).query)
+                self.js(200,collect_hub.account(refresh=query.get('refresh',[''])[0]=='1'))
+            elif path=="/api/sim-web":
+                import sim_web_bridge
+                query=parse_qs(urlparse(self.path).query)
+                self.js(200,sim_web_bridge.snapshot(compact=query.get('compact',[''])[0]=='1',watch=query.get('watch',['1'])[0]!='0'))
+            elif path=="/api/sim-web-scene":
+                import sim_web_bridge
+                query=parse_qs(urlparse(self.path).query)
+                value=query.get('after',['0'])[0]
+                if not value.isdecimal() or len(value)>20: raise ValueError('Invalid frame sequence.')
+                image,sequence=sim_web_bridge.scene_after(int(value))
+                self.send_response(200 if image else 204)
+                self.send_header('Cache-Control','no-store')
+                self.send_header('X-Frame-Sequence',str(sequence))
+                if image:
+                    self.send_header('Content-Type','image/jpeg')
+                    self.send_header('Content-Length',str(len(image)))
+                self.end_headers()
+                if image: self.wfile.write(image)
             elif path=="/api/collect-status":
                 import collect_hub
                 self.js(200,collect_hub.status(DATA))
@@ -993,17 +1026,44 @@ class Handler(BaseHTTPRequestHandler):
         try:
             origin=self.headers.get("Origin","")
             if origin and origin!="http://"+self.headers.get("Host",""): return self.js(403,{"error":"Origin không hợp lệ"})
+            if self.path in ("/api/sim-web-frame","/api/sim-web-command","/api/sim-web-pointer") and not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?",self.headers.get("Host",""),re.IGNORECASE):
+                return self.js(403,{"error":"Invalid host."})
             length=int(self.headers.get("Content-Length","0"))
-            limit=12000000 if self.path=='/api/inference-export' else 5000000 if self.path=='/api/inference-frame' else 8192
+            limit=12000000 if self.path=='/api/inference-export' else 5000000 if self.path in ('/api/inference-frame','/api/sim-web-frame') else 8192
             if not 0<length<=limit: raise ValueError("Dữ liệu không hợp lệ")
             data=json.loads(self.rfile.read(length))
-            if self.path=="/api/attach-robot":
+            if self.path=="/api/sim-web-frame":
+                import sim_web_bridge
+                commands,viewing=sim_web_bridge.receive(data)
+                self.js(200,{'commands':commands,'viewing':viewing})
+            elif self.path=="/api/sim-web-command":
+                import sim_web_bridge
+                sim_web_bridge.command(data.get('action'))
+                self.js(200,{'ok':True})
+            elif self.path=="/api/sim-web-pointer":
+                import sim_web_bridge
+                sim_web_bridge.pointer(data)
+                self.js(200,{'ok':True})
+            elif self.path=="/api/attach-robot":
                 with lock:
                     if calibration_process is not None or teleoperation_process is not None or inference_process is not None: raise ValueError("Không thể chuyển USB khi robot đang hoạt động.")
                 self.js(200,connect_windows_robot(data.get("role")))
             elif self.path=="/api/collect-sim-launch":
                 from collect_sim_launcher import launch
+                self.remember_language()
                 self.js(200,launch(ROOT, DATA, data))
+            elif self.path=="/api/scripted-sim-launch":
+                from collect_sim_launcher import launch
+                from scripted_controller import validate_artifact
+                validate_artifact()
+                self.remember_language()
+                duration=data.get('duration',300)
+                if isinstance(duration,bool) or not isinstance(duration,int) or not 1<=duration<=86400: raise ValueError('Thời gian chạy phải là số giây nguyên lớn hơn 0.')
+                result=launch(ROOT, DATA, {'mode':'scripted','gpu':data.get('gpu') or 'auto','layout':data.get('layout') or '','duration':duration})
+                if result['already_running']:
+                    import sim_web_bridge
+                    sim_web_bridge.start_run(duration,data.get('reset') is not False)
+                self.js(200,result)
             elif self.path=="/api/model-target": self.js(200,set_model_target(data.get('id'),data.get('target')))
             elif self.path=="/api/scene-layout-delete":
                 from collect_sim_launcher import delete_layout
@@ -1023,9 +1083,12 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path=="/api/collect-upload":
                 import collect_hub
                 self.js(202,collect_hub.start_upload(DATA,data.get('repo'),data.get('private') is not False))
-            elif self.path=="/api/inference-start": self.js(200,inference_start(data.get('id'),data.get('path'),data.get('duration'),data.get('prompt',''),data.get('fps',30),data.get('settings'),data.get('target','real'),data.get('sim')))
+            elif self.path=="/api/inference-start": self.remember_language(); self.js(200,inference_start(data.get('id'),data.get('path'),data.get('duration'),data.get('prompt',''),data.get('fps',30),data.get('settings'),data.get('target','real'),data.get('sim')))
             elif self.path=="/api/inference-frame": inference_command(data.get('id'),'frame',data.get('images'));self.js(200,{'ok':True})
             elif self.path=="/api/inference-stop": inference_command(data.get('id'),'abort' if data.get('abort') is True else 'stop');self.js(200,{'ok':True})
+            elif self.path=="/api/inference-rerun": self.remember_language(); self.js(200,inference_rerun(data.get('id')))
+            elif self.path=="/api/inference-pause": inference_command(data.get('id'),'pause');self.js(200,{'ok':True})
+            elif self.path=="/api/inference-resume": inference_command(data.get('id'),'resume');self.js(200,{'ok':True})
             elif self.path=="/api/inference-export": self.js(200,save_inference_csv(data.get('id'),data.get('samples')))
             elif self.path=="/api/teleoperation-start": self.js(200,teleoperation_start(data.get("expected_profile")))
             elif self.path=="/api/teleoperation-command": teleoperation_command(data.get('id'),data.get('command')); self.js(200,{'ok':True})
@@ -1037,11 +1100,36 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path=="/api/calibration-names": self.js(200,save_calibration_names(data))
             elif self.path=="/api/lelab-source": self.js(200,set_lelab_source(data.get('path','')))
             elif self.path=="/api/lelab-disconnect": self.js(200,clear_lelab_source())
+            elif self.path=="/api/local-model-pick":
+                if os.name != 'nt': raise ValueError('Chỉ hỗ trợ Windows.')
+                mode=data.get('mode')
+                if mode not in ('folder','zip'): raise ValueError('Lựa chọn không hợp lệ.')
+                result=subprocess.run([sys.executable,str(ROOT/'local_model_picker.py'),mode,self.page_language()],capture_output=True,text=True,encoding='utf-8',timeout=180,check=True)
+                self.js(200,{'path':result.stdout.strip()})
+            elif self.path=="/api/local-model-inspect":
+                from local_model_browser import inspect_source
+                self.js(200,inspect_source(data.get('path','')))
+            elif self.path=="/api/local-model-add":
+                from local_model_browser import materialize
+                source=Path(data.get('path','')).expanduser().resolve()
+                if not source.is_dir(): raise ValueError('Ch\u1ecdn th\u01b0 m\u1ee5c model.')
+                from local_model_browser import inspect_source
+                from model_audit import audit_checkpoint
+                entries=inspect_source(str(source))['entries']
+                valid=[e for e in entries if not e['issues'] and not audit_checkpoint(e['path'])]
+                if not valid: raise ValueError('Kh\u00f4ng c\u00f3 checkpoint t\u01b0\u01a1ng th\u00edch.')
+                add(str(source),'Model trong m\u00e1y',data.get('name','') or source.name,'sim')
+                self.js(200,{'ok':True})
             elif self.path=="/api/pick-lelab-folder":
                 if os.name!='nt':raise ValueError('Chọn thư mục chỉ hỗ trợ trên Windows.')
                 chosen=subprocess.run([sys.executable,str(ROOT/'folder_picker.py')],capture_output=True,text=True,encoding='utf-8',timeout=180,check=True)
                 self.js(200,{'path':chosen.stdout.strip()})
             elif self.path=="/api/validate-checkpoint": self.js(200,validate_checkpoint(data.get("id"),data.get("path"),data.get("camera_roles")))
+            elif self.path=="/api/check-checkpoint-files" and data.get("id")=="glf-act":
+                from scripted_controller import validate_artifact
+                try: validate_artifact(); issues=[]
+                except (ValueError,OSError) as exc: issues=[{'code':'artifact_error','detail':str(exc)}]
+                self.js(200,{'issues':issues})
             elif self.path=="/api/check-checkpoint-files": self.js(200,check_checkpoint_files(data.get("id"),data.get("path")))
             elif self.path=="/api/inference-options": self.js(200,inference_checkpoint_options(data.get('id'),data.get('path')))
             elif self.path=="/api/cancel-download": cancel_job(data.get("id")); self.js(200,{"ok":True})

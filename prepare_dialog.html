@@ -18,18 +18,16 @@
 .prepare-modal-btn{border:0;border-radius:8px;padding:8px 14px;background:#222a3d;color:#dae2fd;font-size:12px;cursor:pointer}
 .prepare-run{background:#ffc174;color:#472a00}.prepare-run:disabled{opacity:.6;cursor:wait}
 .prepare-close{border:0;background:transparent;color:#d8c3ad;cursor:pointer}
-#prepare-dialog #camera-section{gap:10px}
-#prepare-dialog .aspect-video{max-height:135px}
-#prepare-dialog #cameras-message{font-size:10px}
 @media(max-width:600px){.prepare-policy-grid{grid-template-columns:1fr}.prepare-scroll{padding:14px}}
-#prepare-dialog.prepare-sim #camera-section,#prepare-dialog.prepare-sim .inference-help,#prepare-dialog.prepare-sim [data-area=camera]{display:none!important}
+#prepare-dialog.prepare-sim .prepare-prompt{display:none!important}
+ #prepare-dialog.prepare-glf .advanced-settings,#prepare-dialog.prepare-glf label[for=modal-sim-mapping]{display:none!important}
 .prepare-sim-panel[hidden]{display:none}.prepare-sim-panel{border-color:#285d5a;background:linear-gradient(120deg,#11292c,#131b2e)}.prepare-sim-note{color:#a9c7c3;font-size:12px;line-height:1.5;margin-top:6px}
 .sim-cam-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}.sim-cam-rows .prepare-field span{color:#7fe0c4;font-family:monospace}
 .prepare-sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.prepare-sim-check{display:flex;gap:8px;align-items:center;margin-top:12px;color:#c9d6e4;font-size:13px}.prepare-sim-check input{accent-color:#68d6c1}
 #prepare-dialog.prepare-sim .prepare-run{background:#68d6c1;color:#06302b}
 </style>
 <dialog id="prepare-dialog" aria-labelledby="prepare-dialog-title">
-<div class="prepare-layout"><span hidden class="border-emerald-500/60 bg-emerald-500/10 text-emerald-400"></span>
+<div class="prepare-layout">
  <header class="prepare-header"><div><div class="text-label-sm text-outline">THƯ VIỆN MODEL / CHUẨN BỊ</div><h2 id="prepare-dialog-title" class="text-headline-sm font-semibold mt-1">Chuẩn bị chạy</h2><p id="modal-model-name" class="text-body-sm text-on-surface-variant mt-1"></p></div><button id="prepare-close" class="prepare-close" type="button" aria-label="Đóng"><span class="material-symbols-outlined">close</span></button></header>
  <div class="prepare-scroll">
   <section class="prepare-policy inference-config"><h3 class="text-body-lg font-medium">Cấu hình policy</h3>
@@ -37,16 +35,14 @@
    <label class="prepare-field prepare-prompt" for="modal-prompt">Prompt<input id="modal-prompt" type="text" placeholder="Nhập hướng dẫn cho policy"></label><p id="modal-prompt-hint" class="text-label-sm text-outline mt-2"></p>
   </section>
   <section class="prepare-policy prepare-sim-panel inference-config" id="modal-sim" hidden><h3 class="text-body-lg font-medium">Chạy trong mô phỏng</h3>
-   <p class="prepare-sim-note">SkyNex tự mở simulator (nếu chưa mở) rồi để model điều khiển tay robot ảo, lấy hình từ camera ảo thay cho webcam. Không cần Follower thật. Sim vẫn mở sau mỗi lần chạy để chạy tiếp nhanh hơn.</p>
+   <p class="prepare-sim-note">SkyNex tự mở simulator (nếu chưa mở) rồi để model điều khiển tay robot ảo, lấy hình từ camera ảo. Sim vẫn mở sau mỗi lần chạy để chạy tiếp nhanh hơn.</p>
    <div class="sim-cam-rows" id="modal-sim-cams"><p class="prepare-sim-note">Đang đọc camera của checkpoint…</p></div>
-   <div class="prepare-sim-grid"><label class="prepare-field" for="modal-sim-layout">Bố trí cảnh<select id="modal-sim-layout"><option value="">Mặc định · 4 đèn trong khay đen</option></select></label><label class="prepare-field" for="modal-sim-gpu">Card đồ họa cho simulator<select id="modal-sim-gpu"><option value="auto">Tự động (ưu tiên GPU rời)</option><option value="dgpu">GPU rời (NVIDIA)</option><option value="igpu">Đồ họa tích hợp (Intel)</option></select></label></div>
+   <div class="prepare-sim-grid"><label class="prepare-field" for="modal-sim-layout">Bố trí cảnh<select id="modal-sim-layout"><option value="">Mặc định · 4 đèn trong khay đen</option></select></label><label class="prepare-field" for="modal-sim-gpu">Card đồ họa cho simulator<select id="modal-sim-gpu"><option value="auto">Tự động (ưu tiên GPU rời)</option></select></label><label class="prepare-field" for="modal-sim-mapping">Gốc góc khớp của dataset<select id="modal-sim-mapping"><option value="">Gốc chuẩn (0°)</option><option value="leader">Theo Leader của máy này</option></select></label></div>
    <label class="prepare-sim-check"><input type="checkbox" id="modal-sim-reset" checked>Đặt lại đèn về bố trí trước mỗi lần chạy</label>
    <p class="prepare-sim-note">Bố trí cảnh và card đồ họa chỉ áp dụng khi simulator được mở mới; đang mở sẵn thì giữ nguyên.</p>
   </section>
-  <!--CAMERAS-->
-  <p class="robot-helper inference-help">Đặt Follower ở tư thế thu gọn trước khi chạy. Khi hết giờ, tay sẽ từ từ trở về tư thế này. Kiểm tra camera và giữ vùng chuyển động thông thoáng.</p>
   <section id="modal-run-error" class="prepare-warning" aria-labelledby="modal-error-title" hidden><h3 id="modal-error-title" class="prepare-warning-title">Phiên model gặp lỗi</h3><ul id="modal-warnings" class="prepare-warning-list" aria-live="polite"></ul></section>
  </div>
- <footer class="prepare-footer"><span id="modal-run-status" role="status" class="text-label-sm text-outline"></span><div class="flex gap-space-sm"><button id="prepare-cancel" type="button" class="prepare-modal-btn">Đóng</button><button id="modal-export" type="button" class="inference-back-button" hidden>Lưu CSV</button><button id="modal-back" type="button" class="inference-back-button" hidden>Quay lại cấu hình</button><button id="modal-stop" type="button" class="prepare-modal-btn inference-stop-button" hidden>Dừng model</button><button id="modal-run" type="button" class="prepare-modal-btn prepare-run inference-run-button">Chạy model</button></div></footer>
+ <footer class="prepare-footer"><span id="modal-run-status" role="status" class="text-label-sm text-outline"></span><div class="flex gap-space-sm"><button id="prepare-cancel" type="button" class="prepare-modal-btn">Đóng</button><button id="modal-run" type="button" class="prepare-modal-btn prepare-run inference-run-button">Chạy model</button></div></footer>
 </div>
 </dialog>

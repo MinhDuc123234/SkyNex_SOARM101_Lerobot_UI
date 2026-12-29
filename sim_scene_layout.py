@@ -55,7 +55,7 @@ def save(app, name, path=None):
     data = capture(app)
     bad = problems(data)
     if bad:
-        raise ValueError('đèn ' + ', '.join(map(str, bad)) + ' đã rơi khỏi bàn hoặc ra quá xa')
+        raise ValueError('lamp ' + ', '.join(map(str, bad)) + ' fell off the table or is too far away')
     if path is None:
         folder = layout_dir()
         if folder is None:
@@ -138,6 +138,6 @@ def pin_current(app, name):
     data = capture(app)
     bad = problems(data)
     if bad:
-        raise ValueError('đèn ' + ', '.join(map(str, bad)) + ' đã rơi khỏi bàn hoặc ra quá xa')
+        raise ValueError('lamp ' + ', '.join(map(str, bad)) + ' fell off the table or is too far away')
     return {'name': name, 'black_xy': data['black_xy'], 'brown_xy': data['brown_xy'],
             'lamps': {int(k): np.array(v) for k, v in data['lamps'].items()}}

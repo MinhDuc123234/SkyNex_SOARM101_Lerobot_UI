@@ -1,28 +1,24 @@
 <style>
-.robot-tools{grid-template-columns:repeat(3,minmax(0,1fr))}.collect-entry{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:16px;border:1px solid #39545a;border-radius:13px;background:linear-gradient(115deg,#142a31,#131b2e 72%);color:#e8f4f3;text-align:left;cursor:pointer}.collect-entry:hover{border-color:#68d6c1}.collect-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#183e40;color:#7de2ce}.collect-entry strong,.collect-entry small{display:block}.collect-entry small{margin-top:3px;color:#a7bbb9}.collect-entry .collect-arrow{display:none}
+.collect-entry{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:16px;border:1px solid #39545a;border-radius:13px;background:linear-gradient(115deg,#142a31,#131b2e 72%);color:#e8f4f3;text-align:left;cursor:pointer}.collect-entry:hover{border-color:#68d6c1}.collect-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#183e40;color:#7de2ce}.collect-entry strong,.collect-entry small{display:block}.collect-entry small{margin-top:3px;color:#a7bbb9}.collect-entry .collect-arrow{display:none}
 .collect-dialog{width:min(1300px,calc(100% - 28px));max-height:94vh;padding:0;border:1px solid #334253;border-radius:16px;background:#0b1326;color:#dae2fd;overflow:auto;box-shadow:0 24px 80px #000a}.collect-dialog::backdrop{background:#020713d9}.collect-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid #293448}.collect-head h2{font-size:21px;font-weight:700}.collect-head p,.collect-muted{color:#aab7c9;font-size:13px;line-height:1.5}.collect-close{background:#202b3f;border:0;border-radius:9px;color:#dae2fd;padding:8px 12px;cursor:pointer}.collect-body{padding:22px 24px;display:grid;gap:20px}.collect-note{padding:11px 14px;border:1px solid #665631;border-radius:9px;color:#f8d28e;background:#322b1c;font-size:13px}.collect-title{font-size:14px;font-weight:700;margin-bottom:10px}.collect-modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.collect-mode{display:flex;gap:12px;border:1px solid #2d3a4d;border-radius:12px;padding:15px;background:#131e30;cursor:pointer}.collect-mode:has(input:checked){border-color:#68d6c1;background:#152e34}.collect-mode input{accent-color:#68d6c1;margin-top:3px}.collect-mode strong,.collect-mode span{display:block}.collect-mode span{font-size:12px;color:#aab7c9;margin-top:3px}.collect-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.collect-panel{background:#101b2d;border:1px solid #26364b;border-radius:12px;padding:17px}.collect-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.collect-field{display:flex;flex-direction:column;gap:6px;color:#c0cbd8;font-size:12px}.collect-field.full{grid-column:1/-1}.collect-field input,.collect-field select,.collect-field textarea{width:100%;border:1px solid #34445a;border-radius:8px;background:#081222;color:#e5edf8;padding:10px;font:inherit;font-size:14px}.collect-field textarea{min-height:65px;resize:vertical}.collect-preview{min-height:150px;display:grid;place-items:center;text-align:center;border:1px dashed #405164;border-radius:10px;background:#091322;color:#8c9bae;padding:16px}.collect-preview b{display:block;color:#bdcbd8;font-size:14px}.collect-cameras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.collect-cameras div{padding:10px 4px;text-align:center;border-radius:7px;background:#091322;color:#91a2b5;font-size:12px}.collect-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.collect-actions button{border:1px solid #37465a;background:#243247;color:#aab7c9;padding:9px 13px;border-radius:8px;cursor:pointer}.collect-actions button:disabled{cursor:not-allowed;opacity:.5}.collect-actions button:not(:disabled){border-color:#68d6c1;background:#174b48;color:#eafff9}.collect-storage{margin-top:12px;padding:11px;border-radius:8px;background:#0b2530;color:#afd8d2;font-size:12px;line-height:1.5}.collect-hub-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:22px}.collect-hub-label{font-size:12px;font-weight:700;color:#8fd9cb;text-transform:uppercase;letter-spacing:.04em;margin-bottom:9px}.collect-hub-info{font-size:13px;line-height:1.55;color:#c7d3e2;margin-bottom:11px;word-break:break-all}.collect-hub-user{font-size:14px}.collect-hub-msg{margin-top:9px}.collect-hub-msg.ok{color:#8af5b2}.collect-hub-msg.err{color:#ffb4a8}.collect-hub-msg a{color:#7de2ce}.collect-check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#c0cbd8}.collect-check input{accent-color:#68d6c1}.collect-link{align-self:center;color:#7de2ce;font-size:13px}.collect-ds-modes{grid-column:1/-1}.collect-ds-modes .collect-mode{padding:11px 13px}.collect-field[hidden]{display:none}.collect-ds-row{display:flex;gap:8px}.collect-ds-row select{flex:1;min-width:0}.collect-ds-row button{flex:none;border:1px solid #34445a;border-radius:8px;background:#122036;color:#cfe0f2;padding:0 14px;font:inherit;font-size:13px;cursor:pointer}.collect-ds-info{border:1px solid #2d3a4d;border-radius:10px;background:#0c1626;padding:10px 12px;color:#c0cbd8;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere}.collect-ds-info b{color:#e5edf8}.collect-ds-info .bad{color:#ff9f7a}.collect-field input[readonly]{opacity:.65}#collect-hub.collect-focus{border-color:#68d6c1;box-shadow:0 0 0 2px #68d6c155}@media(max-width:800px){.collect-hub-grid{grid-template-columns:1fr}}
-@media(max-width:900px){.robot-tools{grid-template-columns:1fr}}@media(max-width:800px){.collect-layout,.collect-modes{grid-template-columns:1fr}.collect-fields{grid-template-columns:1fr}.collect-field.full{grid-column:auto}.collect-head,.collect-body{padding:16px}}
+@media(max-width:800px){.collect-layout,.collect-modes{grid-template-columns:1fr}.collect-fields{grid-template-columns:1fr}.collect-field.full{grid-column:auto}.collect-head,.collect-body{padding:16px}}
 .collect-tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid #293448;background:#0d1729}.collect-tabs button{border:0;background:none;color:#9fb0c4;padding:12px 16px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;border-bottom:2px solid transparent}.collect-tabs button.on{color:#eafff9;border-bottom-color:#68d6c1}.collect-tabs button span{font-size:12px;font-weight:400;color:#7f8ea3;margin-left:6px}#collect-tab-datasets[hidden],#collect-tab-collect[hidden]{display:none}
 .scene-grid{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}.scene-grid .collect-field{margin-bottom:8px}.scene-edit{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid #26364b}.scene-edit .collect-field{flex:1;margin:0}.scene-edit button{flex:none;border:1px solid #68d6c1;background:#174b48;color:#eafff9;padding:10px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}.scene-edit button:disabled{opacity:.5;cursor:not-allowed}#collect-layout-canvas{width:320px;height:240px;border:1px solid #26364b;border-radius:10px;background:#091322}.scene-msg.ok{color:#7fe0c4}.scene-msg.err{color:#ff9b8f}.scene-msg.warn{color:#f8d28e}#collect-scene[hidden]{display:none}.collect-ds-row button:disabled{opacity:.45;cursor:not-allowed}.collect-actions button.collect-flash{animation:collect-flash .8s ease-in-out 3}@keyframes collect-flash{50%{box-shadow:0 0 0 4px #68d6c180}}@media(max-width:800px){.scene-grid{grid-template-columns:1fr}}
 </style>
-<button class="collect-entry" id="collect-open" type="button"><span class="collect-icon" aria-hidden="true">●</span><span><strong>Collect Data</strong><small>Thu episode với robot thật hoặc simulator</small></span><span class="collect-arrow" aria-hidden="true">→</span></button>
+<button class="collect-entry" id="collect-open" type="button"><span class="collect-icon" aria-hidden="true">●</span><span><strong>Collect Data</strong><small>Thu episode trong simulator</small></span><span class="collect-arrow" aria-hidden="true">→</span></button>
 <dialog class="collect-dialog" id="collect-dialog" aria-labelledby="collect-heading">
  <header class="collect-head"><div><h2 id="collect-heading">Collect Data</h2><p>Thu episode, xem lại, dọn dataset và upload lên Hugging Face</p></div><button class="collect-close" id="collect-close" type="button" aria-label="Đóng">✕</button></header>
  <nav class="collect-tabs" role="tablist"><button type="button" data-ctab="collect" class="on">Thu dữ liệu</button><button type="button" data-ctab="datasets">Dataset &amp; Upload<span>xem trước · gộp · xoá episode · upload</span></button></nav>
  <div id="collect-tab-collect">
  <div class="collect-body">
-  <div class="collect-note" role="status">Điền thông tin dataset rồi mở simulator. Thanh thu episode sẽ hiện nổi cùng simulator; kết nối Leader trong simulator để bắt đầu.</div>
-  <section><h3 class="collect-title">01 · Chọn chế độ thu thập</h3><div class="collect-modes">
-   <label class="collect-mode"><input type="radio" name="collect-mode" value="sim" checked><div><strong>Simulator</strong><span>Leader thật hoặc giả → Follower ảo</span></div></label>
-   <label class="collect-mode"><input type="radio" name="collect-mode" value="real"><div><strong>Robot thật</strong><span>Leader thật → Follower thật</span></div></label>
-  </div></section>
-  <section class="collect-panel" id="collect-scene"><h3 class="collect-title">02 · Vị trí vật trong cảnh 3D</h3><div class="scene-grid"><div>
+  <div class="collect-note" role="status">Mở simulator để Leader giả lập tự gắp theo tọa độ cảnh. Bấm bắt đầu ghi để lưu dữ liệu; các episode sẽ tự tiếp tục.</div>
+  <section class="collect-panel" id="collect-scene"><h3 class="collect-title">01 · Vị trí vật trong cảnh 3D</h3><div class="scene-grid"><div>
    <label class="collect-field">Bố trí dùng khi thu dữ liệu<div class="collect-ds-row"><select id="collect-layout-select" aria-label="Bố trí cảnh"></select><button type="button" id="collect-layout-refresh">Làm mới</button><button type="button" id="collect-layout-delete">Xoá</button></div></label>
    <p class="collect-muted" id="collect-layout-info">Đang tải danh sách bố trí…</p>
    <div class="scene-edit"><label class="collect-field">Tên bố trí để lưu<input id="collect-layout-name" placeholder="Ví dụ: đèn rải trên bàn" maxlength="60" autocomplete="off"></label><button type="button" id="collect-layout-open">Mở 3D để sắp xếp vật</button></div>
    <p class="collect-muted scene-msg" id="collect-layout-msg">Cảnh 3D mở ở chế độ sắp xếp (không ghi dữ liệu): kéo đèn và khay bằng chuột trái, bấm "Lưu bố trí" trên thanh nổi rồi "Về SkyNex". Khi thu dữ liệu với bố trí này, cảnh bắt đầu và mỗi lần reset episode đèn sẽ về đúng các vị trí đã lưu.</p>
   </div><canvas id="collect-layout-canvas" width="640" height="480" aria-label="Sơ đồ nhìn từ trên xuống"></canvas></div></section>
-  <div class="collect-layout"><section class="collect-panel"><h3 class="collect-title">03 · Thiết lập dataset</h3><div class="collect-fields">
+  <div class="collect-layout"><section class="collect-panel"><h3 class="collect-title">02 · Thiết lập dataset</h3><div class="collect-fields">
    <div class="collect-modes collect-ds-modes">
     <label class="collect-mode"><input type="radio" name="collect-ds-mode" value="new" checked><div><strong>Tạo dataset mới</strong><span>Đặt tên mới, thu từ episode đầu tiên</span></div></label>
     <label class="collect-mode"><input type="radio" name="collect-ds-mode" value="existing"><div><strong>Dùng dataset có sẵn</strong><span>Ghi tiếp vào dataset đang có trên máy</span></div></label>
@@ -32,12 +28,12 @@
    <label class="collect-field full">Mô tả task<textarea id="collect-task" placeholder="Ví dụ: Gắp đèn halogen và đặt vào khay"></textarea></label>
    <label class="collect-field">Số episode<input id="collect-count" type="number" min="1" value="10"></label>
    <label class="collect-field">FPS<input id="collect-fps" type="number" min="1" max="60" value="30"></label>
-   <label class="collect-field">Thời gian mỗi episode (giây)<input id="collect-duration" type="number" min="1" value="30"></label>
+   <label class="collect-field">Thời gian mỗi episode (giây)<input id="collect-duration" type="number" min="1" value="180"></label>
    <label class="collect-field">Thời gian chuẩn bị (giây)<input id="collect-reset" type="number" min="0" value="5"></label>
-   <label class="collect-field full">Card đồ họa cho simulator<select id="collect-gpu"><option value="auto">Tự động (ưu tiên GPU rời)</option><option value="dgpu">GPU rời (NVIDIA) · nhanh</option><option value="igpu">CPU · đồ họa tích hợp (Intel) · tiết kiệm pin</option></select><small class="collect-muted" id="collect-gpu-hint">Physics luôn chạy trên CPU; lựa chọn này quyết định card nào vẽ cảnh 3D và camera.</small></label>
+   <label class="collect-field full">Card đồ họa cho simulator<select id="collect-gpu"><option value="auto">Tự động (ưu tiên GPU rời)</option></select><small class="collect-muted" id="collect-gpu-hint">Physics luôn chạy trên CPU; lựa chọn này quyết định card nào vẽ cảnh 3D và camera.</small></label>
    <label class="collect-field full">Thư mục lưu local<input id="collect-path" placeholder="Chọn thư mục lưu khi kết nối chức năng thu"></label>
   </div><div class="collect-storage">Lưu trên máy không cần đăng nhập. Thu xong, bấm "Upload HF" trên thanh nổi (hoặc mở tab "Dataset &amp; Upload") để xem lại dataset rồi upload lên Hugging Face.</div></section>
-  <section class="collect-panel"><h3 class="collect-title">04 · Mở phiên thu</h3><div id="collect-cameras-preview"><div class="collect-preview"><div><b id="collect-preview-title">Simulator chưa được mở</b><span id="collect-preview-sub">Cảnh 3D và camera ảo sẽ hiện tại đây khi tích hợp.</span></div></div><div class="collect-cameras"><div id="collect-cam-1">Top · chưa có</div><div id="collect-cam-2">Side · chưa có</div><div id="collect-cam-3">Wrist · chưa có</div></div></div><p class="collect-muted" style="margin-top:14px">Trạng thái: <strong id="collect-status">Chưa kết nối simulator</strong><br>Episode: 0 / <span id="collect-episode-total">10</span><br>Card đang vẽ: <span id="collect-gpu-now">—</span></p><div class="collect-actions"><button type="button" id="collect-launch" disabled>Mở simulator</button></div><p class="collect-muted" style="margin-top:10px">Sau khi mở, dùng thanh nổi để ghi, lưu hoặc ghi lại episode. Mỗi episode xong, simulator dừng chờ bạn bấm "Tiếp tục ghi".</p></section></div>
+  <section class="collect-panel"><h3 class="collect-title">03 · Mở phiên thu</h3><div id="collect-cameras-preview" hidden><div class="collect-preview"><div><b id="collect-preview-title">Simulator chưa được mở</b><span id="collect-preview-sub">Cảnh 3D và camera ảo sẽ hiện tại đây khi tích hợp.</span></div></div><div class="collect-cameras"><div id="collect-cam-1">Top · chưa có</div><div id="collect-cam-2">Side · chưa có</div><div id="collect-cam-3">Wrist · chưa có</div></div></div><p class="collect-muted" style="margin-top:14px">Trạng thái: <strong id="collect-status">Chưa kết nối simulator</strong><br>Episode: 0 / <span id="collect-episode-total">10</span><br>Card đang vẽ: <span id="collect-gpu-now">—</span></p><div class="collect-actions"><button type="button" id="collect-launch" disabled>Mở simulator</button></div><p class="collect-muted" style="margin-top:10px">Sau khi mở, dùng thanh nổi để ghi, lưu hoặc ghi lại episode. Simulator tự tiếp tục giữa các episode; bạn cũng có thể bấm "Tiếp tục ghi".</p></section></div>
  </div>
  </div>
  <div id="collect-tab-datasets" hidden>
@@ -45,14 +41,37 @@
  </div>
 </dialog>
 <script>
-(()=>{const d=document.getElementById('collect-dialog'),open=document.getElementById('collect-open'),close=document.getElementById('collect-close'),launch=document.getElementById('collect-launch'),status=document.getElementById('collect-status');open.addEventListener('click',()=>d.showModal());close.addEventListener('click',()=>d.close());let busy=false;const render=()=>{const sim=d.querySelector('input[name="collect-mode"]:checked').value==='sim';document.getElementById('collect-scene').hidden=!sim;document.getElementById('collect-cameras-preview').hidden=sim;document.getElementById('collect-preview-title').textContent=sim?'Simulator chưa được mở':'Robot chưa kết nối';document.getElementById('collect-preview-sub').textContent=sim?'Cảnh 3D và camera ảo sẽ hiện tại đây khi tích hợp.':'Camera thật sẽ hiện tại đây khi tích hợp.';status.textContent=sim?'Chưa mở simulator':'Chưa kết nối Leader / Follower';launch.textContent=sim?'Mở simulator':'Kết nối robot';launch.disabled=!sim||busy;['Top','Side','Wrist'].forEach((name,i)=>{document.getElementById('collect-cam-'+(i+1)).textContent=(sim?name:['Head','Side','Wrist'][i])+' · chưa có'});};d.querySelectorAll('input[name="collect-mode"]').forEach(x=>x.addEventListener('change',render));launch.addEventListener('click',async()=>{busy=true;launch.disabled=true;status.textContent='Đang mở simulator…';try{const res=await fetch('/api/collect-sim-launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('collect-name').value,task:document.getElementById('collect-task').value,episodes:Number(document.getElementById('collect-count').value),fps:Number(document.getElementById('collect-fps').value),duration:Number(document.getElementById('collect-duration').value),reset:Number(document.getElementById('collect-reset').value),path:document.getElementById('collect-path').value,existing:d.querySelector('input[name="collect-ds-mode"]:checked').value==='existing'?(document.getElementById('collect-ds-select').value||'__none__'):'',gpu:document.getElementById('collect-gpu').value,layout:document.getElementById('collect-layout-select').value||''})});const result=await res.json();if(!res.ok)throw new Error(result.error||'Không mở được simulator');status.textContent=result.already_running?'Simulator đã mở; thiết lập mới chưa được áp dụng':'Đã gửi lệnh mở simulator, đang chờ Leader';}catch(e){status.textContent='Không mở được simulator: '+e.message}finally{busy=false;launch.disabled=d.querySelector('input[name="collect-mode"]:checked').value!=='sim'}});render();document.getElementById('collect-count').addEventListener('input',e=>{document.getElementById('collect-episode-total').textContent=e.target.value||'0'});})();
+(()=>{const d=document.getElementById('collect-dialog'),open=document.getElementById('collect-open'),close=document.getElementById('collect-close'),launch=document.getElementById('collect-launch'),status=document.getElementById('collect-status');open.addEventListener('click',()=>d.showModal());close.addEventListener('click',()=>d.close());launch.disabled=false;launch.addEventListener('click',async()=>{launch.disabled=true;status.textContent='Đang mở simulator…';try{const res=await fetch('/api/collect-sim-launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('collect-name').value,task:document.getElementById('collect-task').value,episodes:Number(document.getElementById('collect-count').value),fps:Number(document.getElementById('collect-fps').value),duration:Number(document.getElementById('collect-duration').value),reset:Number(document.getElementById('collect-reset').value),path:document.getElementById('collect-path').value,existing:d.querySelector('input[name="collect-ds-mode"]:checked').value==='existing'?(document.getElementById('collect-ds-select').value||'__none__'):'',gpu:document.getElementById('collect-gpu').value,layout:document.getElementById('collect-layout-select').value||''})});const result=await res.json();if(!res.ok)throw new Error(result.error||'Không mở được simulator');status.textContent=result.already_running?'Simulator đã mở; thiết lập mới chưa được áp dụng':'Đã gửi lệnh mở simulator với Leader giả lập';}catch(e){status.textContent='Không mở được simulator: '+e.message}finally{launch.disabled=false}});document.getElementById('collect-count').addEventListener('input',e=>{document.getElementById('collect-episode-total').textContent=e.target.value||'0'});})();
 </script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id),d=$('collect-dialog');
  const STATES={setup:'Đang mở 3D để sắp xếp vật',idle:'Simulator đang mở · chờ bấm "Bắt đầu ghi"',recording:'Đang ghi episode',paused:'Đang tạm dừng',saving:'Đang lưu dataset…',done:'Đã kết thúc phiên thu',closed:'Simulator đã đóng giữa phiên'};
  let timer=null,lastLaunch='',gpus=null;
- const gpuSel=$('collect-gpu');try{const saved=localStorage.getItem('skynex.collect.gpu');if(saved&&gpuSel.querySelector('option[value="'+saved+'"]'))gpuSel.value=saved}catch(e){}
+ const gpuSel=$('collect-gpu');
+ window.skyNexGpuMenu=async function(sel,hint){
+  const generation=String(Number(sel.dataset.loadId||0)+1);
+  sel.dataset.loadId=generation;
+  for(let attempt=0;attempt<3;attempt++){
+   let info;
+   try{info=await call('/api/gpus')}catch(e){}
+   if(sel.dataset.loadId!==generation)return;
+   const dg=info?.discrete||[],ig=info?.integrated||[];
+   if(dg.length||ig.length){
+    let choice=sel.value;
+    if(!sel.dataset.ready){try{choice=localStorage.getItem('skynex.collect.gpu')||choice}catch(e){}}
+    sel.options.length=1;
+    if(dg.length)sel.add(new Option('GPU r\u1eddi \u00b7 '+dg.join(', '),'dgpu'));
+    if(ig.length)sel.add(new Option('\u0110\u1ed3 h\u1ecda t\u00edch h\u1ee3p \u00b7 '+ig.join(', '),'igpu'));
+    sel.value=Array.from(sel.options).some(o=>o.value===choice)?choice:'auto';
+    sel.dataset.ready='1';
+    if(hint)hint.textContent=[...dg,...ig].join(' / ');
+    return info;
+   }
+   if(hint)hint.textContent=attempt<2?'Đang nhận diện GPU…':'Kh\u00f4ng nh\u1eadn di\u1ec7n \u0111\u01b0\u1ee3c GPU. Windows s\u1ebd t\u1ef1 ch\u1ecdn.';
+   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,1500));
+  }
+ };
  gpuSel.addEventListener('change',()=>{try{localStorage.setItem('skynex.collect.gpu',gpuSel.value)}catch(e){}});
  let datasets=[],dsLoaded=false,dsWant=null;const dsMode=()=>d.querySelector('input[name="collect-ds-mode"]:checked').value;
  const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -70,16 +89,12 @@
   try{const r=await call('/api/local-datasets');datasets=r.datasets||[];dsLoaded=true}catch(e){$('collect-ds-info').textContent=e.message;return}
   const ok=datasets.filter(x=>!x.sim_problem),bad=datasets.filter(x=>x.sim_problem);
   const opt=x=>'<option value="'+esc(x.root)+'"'+(x.sim_problem?' disabled':'')+'>'+esc(x.repo)+' · '+x.episodes+' ep · '+esc(x.fps)+' fps</option>';
-  $('collect-ds-select').innerHTML=(ok.length?'<optgroup label="Ghi tiếp được bằng simulator">'+ok.map(opt).join('')+'</optgroup>':'')+(bad.length?'<optgroup label="Không dùng được với simulator (camera robot thật…)">'+bad.map(opt).join('')+'</optgroup>':'');
+  $('collect-ds-select').innerHTML=(ok.length?'<optgroup label="Ghi tiếp được bằng simulator">'+ok.map(opt).join('')+'</optgroup>':'')+(bad.length?'<optgroup label="Không dùng được với simulator">'+bad.map(opt).join('')+'</optgroup>':'');
   if(ok.some(x=>x.root===keep))$('collect-ds-select').value=keep;else if(ok.length)$('collect-ds-select').value=ok[0].root;
   applyDataset()}
  d.querySelectorAll('input[name="collect-ds-mode"]').forEach(x=>x.addEventListener('change',()=>{$('collect-existing').hidden=dsMode()!=='existing';applyDataset();if(dsMode()==='existing')loadDatasets(false)}));
  $('collect-ds-select').addEventListener('change',applyDataset);$('collect-ds-refresh').addEventListener('click',()=>loadDatasets(true));
- async function loadGpus(){if(gpus)return;try{gpus=await call('/api/gpus')}catch(e){return}
-  const parts=[];if(gpus.discrete.length)parts.push('GPU rời: '+gpus.discrete.join(', '));if(gpus.integrated.length)parts.push('Tích hợp: '+gpus.integrated.join(', '));
-  gpuSel.querySelector('option[value="dgpu"]').disabled=!gpus.discrete.length;if(!gpus.discrete.length&&gpuSel.value==='dgpu')gpuSel.value='auto';
-  let hint='Máy có · '+(parts.join(' · ')||'không đọc được danh sách card');if(gpus.discrete.length&&!gpus.optimus)hint+=' · chỉ chọn được card trên laptop NVIDIA Optimus; máy khác dùng cài đặt Graphics của Windows.';
-  $('collect-gpu-hint').textContent=hint}
+ async function loadGpus(){gpus=await window.skyNexGpuMenu(gpuSel,$('collect-gpu-hint'))||gpus}
  const msg=(el,text,kind)=>{el.textContent=text||'';el.className='collect-muted collect-hub-msg'+(kind?' '+kind:'')};
  async function call(url,body){const res=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));if(res.status===404&&url.startsWith('/api/'))throw new Error(OLD_SERVER);if(!res.ok)throw new Error(data.error||('HTTP '+res.status));return data}
  const OLD_SERVER='SkyNex đang chạy bản cũ chưa có chức năng này. Hãy tắt SkyNex rồi mở lại.';
@@ -88,7 +103,7 @@
   if(sim&&(s.sim_running||sim.state==='done'||sim.state==='closed')){
    let text=STATES[sim.state]||sim.state;
    if(sim.state==='reset')text=sim.waiting?'Xong một episode · chờ bấm "Tiếp tục ghi"':'Chuẩn bị episode tiếp theo';
-   if(sim.state==='idle'&&!sim.leader)text='Simulator đang mở · chưa kết nối Leader';
+   if(sim.state==='idle'&&sim.leader)text=sim.auto_failed?'Gắp tự động đã dừng · kiểm tra cảnh và log':'Simulator đang mở · Leader giả lập đang gắp tự động';
    if(sim.state==='setup')text='Đang sắp xếp bố trí "'+(sim.scene||'')+'" · '+(sim.scene_dirty?'chưa lưu':sim.scene_saved?'đã lưu '+sim.scene_saved.slice(-8):'chưa có thay đổi');
    else if(sim.scene&&s.sim_running)text+=' · bố trí: '+sim.scene;
    $('collect-status').textContent=text;
@@ -100,7 +115,8 @@
  // ---- scene layouts (02): where the lamps and trays start in the simulator
  let layouts=[],layoutDefault=null,pendingLayout=null,lastSceneSig='';const laySel=$('collect-layout-select');
  const layoutOf=file=>file?layouts.find(x=>x.file===file):layoutDefault;
- const sceneMsg=(text,kind)=>{const el=$('collect-layout-msg');if(!el.dataset.base)el.dataset.base=el.textContent;el.textContent=text||el.dataset.base;el.className='collect-muted scene-msg'+(kind?' '+kind:'')};
+ const SCENE_HELP=$('collect-layout-msg').textContent,tr=text=>window.robotStudioI18n?window.robotStudioI18n.t(text):text;  // canvas text is not in the page, so it is translated here
+ const sceneMsg=(text,kind)=>{const el=$('collect-layout-msg');el.textContent=text||SCENE_HELP;el.className='collect-muted scene-msg'+(kind?' '+kind:'')};
  async function loadLayouts(){let r;try{r=await call('/api/scene-layouts')}catch(e){$('collect-layout-info').textContent=e.message;return}
   layouts=r.layouts||[];layoutDefault=r.default;let keep=laySel.value;try{if(!laySel.options.length)keep=localStorage.getItem('skynex.collect.layout')||''}catch(e){}
   if(pendingLayout){const hit=layouts.find(x=>x.name===pendingLayout);if(hit){keep=hit.file;pendingLayout=null}}
@@ -124,7 +140,7 @@
   [0.2,0.3,0.4].forEach(r=>{g.beginPath();g.arc(ox,oy,r*S,Math.PI,2*Math.PI);g.stroke();g.fillText(r*100+' cm',ox+4,oy-r*S+18)});
   g.fillStyle='#38506a';g.beginPath();g.arc(ox,oy,0.045*S,0,2*Math.PI);g.fill();g.fillStyle='#aab7c9';g.textAlign='center';g.fillText('robot',ox,oy+30);
   if(!item)return;
-  const tray=(xy,hx,hy,fill,stroke,label)=>{const[a,b]=P(xy[0]+hx,xy[1]+hy);g.fillStyle=fill;g.strokeStyle=stroke;g.lineWidth=3;g.fillRect(a,b,2*hy*S,2*hx*S);g.strokeRect(a,b,2*hy*S,2*hx*S);g.fillStyle='#c9d6e4';g.fillText(label,a+hy*S,b-8)};
+  const tray=(xy,hx,hy,fill,stroke,label)=>{const[a,b]=P(xy[0]+hx,xy[1]+hy);g.fillStyle=fill;g.strokeStyle=stroke;g.lineWidth=3;g.fillRect(a,b,2*hy*S,2*hx*S);g.strokeRect(a,b,2*hy*S,2*hx*S);g.fillStyle='#c9d6e4';g.fillText(tr(label),a+hy*S,b-8)};
   const bh=item.black_half||layoutDefault.black_half,rh=item.brown_half||layoutDefault.brown_half;
   tray(item.black_xy,bh[0],bh[1],'#1b2130','#6f7f95','khay đen');tray(item.brown_xy,rh,rh,'#4a3220','#b07a4a','khay nâu');
   Object.entries(item.lamps||{}).forEach(([k,p])=>{const[a,b]=P(p[0],p[1]);g.fillStyle='#f4d58d';g.strokeStyle='#8a6a2a';g.lineWidth=2;g.beginPath();g.arc(a,b,0.013*S,0,2*Math.PI);g.fill();g.stroke();g.fillStyle='#1b1405';g.font='bold 15px sans-serif';g.fillText(k,a,b+5);g.font='18px sans-serif'});
@@ -132,6 +148,7 @@
  function sceneStatus(s){const sim=s.sim||{},sig=(sim.state==='setup'&&s.sim_running?'setup':'')+'|'+(sim.scene_saved||'');
   if(sig!==lastSceneSig){const was=lastSceneSig;lastSceneSig=sig;if(was)loadLayouts()}
   $('collect-layout-open').dataset.busy=s.sim_running?'1':'';}
+ document.addEventListener('robot-studio-language-change',()=>drawLayout(layoutOf(laySel.value)));
  laySel.addEventListener('change',()=>layoutChanged(true));$('collect-layout-name').addEventListener('input',nameHint);
  $('collect-layout-refresh').addEventListener('click',loadLayouts);
  $('collect-layout-delete').addEventListener('click',async()=>{const item=layoutOf(laySel.value);if(!laySel.value||!item)return;
@@ -149,7 +166,6 @@
  function setCollectTab(name){d.querySelectorAll('.collect-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.ctab===name));$('collect-tab-collect').hidden=name!=='collect';$('collect-tab-datasets').hidden=name!=='datasets';window.dispatchEvent(new CustomEvent('skynex-collect-tab',{detail:name}))}
  d.querySelectorAll('.collect-tabs button').forEach(b=>b.addEventListener('click',()=>setCollectTab(b.dataset.ctab)));
  async function continueDataset(root){setCollectTab('collect');
-  const simMode=d.querySelector('input[name="collect-mode"][value="sim"]');if(!simMode.checked){simMode.checked=true;simMode.dispatchEvent(new Event('change',{bubbles:true}))}
   const ex=d.querySelector('input[name="collect-ds-mode"][value="existing"]');ex.checked=true;$('collect-existing').hidden=false;
   dsWant=root;await loadDatasets(true);const item=datasets.find(x=>x.root===$('collect-ds-select').value);
   const st=$('collect-status');if(item&&item.root===root&&!item.sim_problem)st.textContent='Đã chọn '+item.repo+' ('+item.episodes+' episode) · chỉnh số episode / bố trí cảnh rồi bấm "Mở simulator" để thu tiếp';
