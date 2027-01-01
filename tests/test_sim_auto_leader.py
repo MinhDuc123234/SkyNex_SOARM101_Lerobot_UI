@@ -37,7 +37,7 @@ class AutoLeaderTests(unittest.TestCase):
         np = collect_ui.np
         session = SimpleNamespace(IDLE='idle', DONE='done', REC='recording', PAUSED='paused', RESET='reset',
                                   state='idle', recording=False)
-        app = SimpleNamespace(jmap=SimpleNamespace(state=lambda data: np.zeros(6, dtype=np.float32)),
+        app = SimpleNamespace(last_imgs={}, jmap=SimpleNamespace(state=lambda data: np.zeros(6, dtype=np.float32)),
                               w=SimpleNamespace(data=object()), fps=30, session=session, rest_q=np.zeros(6),
                               reset_lamps=Mock(), log=Mock(), drag=None)
         leader = AutoLeader(app, collect_ui, interactive=True)
@@ -58,6 +58,28 @@ class AutoLeaderTests(unittest.TestCase):
         self.assertTrue(leader.message)
         leader.app.reset_lamps.assert_not_called()
 
+    def test_lamp_goes_to_the_same_place_in_the_other_tray(self):
+        np, leader = collect_ui.np, self._interactive()
+        leader._holes = SimpleNamespace(pockets=np.array([(-.03, -.03), (-.03, .03), (.03, -.03), (.03, .03)]))
+        world = SimpleNamespace(black_xy=(0.2, 0.25), black_half=(0.048, 0.048))
+        place = lambda x, y: leader._same_place(world, SimpleNamespace(position=np.array([x, y, 0.0])))
+        self.assertEqual([place(.17, .22), place(.17, .28), place(.235, .215), place(.23, .28)], [0, 1, 2, 3])
+        self.assertIsNone(place(.3, .0))
+
+    def test_model_load_starts_after_the_scene_is_shown(self):
+        leader = self._interactive()
+        leader.app._web_scene_sent = False
+        with patch('sim_auto_leader.threading.Thread') as thread:
+            thread.return_value.is_alive.return_value = True
+            leader.update()
+            info = leader.run_info()
+            self.assertEqual((info['state'], info['load_started_at']), ('opening', None))
+            leader.app._web_scene_sent = True
+            leader.update()
+        info = leader.run_info()
+        self.assertEqual(info['state'], 'loading')
+        self.assertIsNotNone(info['load_started_at'])
+
     def test_run_time_excludes_loading_and_pauses_and_ends_the_run(self):
         leader = self._interactive()
         with patch('sim_auto_leader.threading.Thread') as thread, patch('sim_auto_leader.time.monotonic') as clock:
@@ -76,6 +98,8 @@ class AutoLeaderTests(unittest.TestCase):
             self.assertEqual((leader.run_left, leader.control_state), (1.0, 'running'))
             at(104)
         self.assertEqual((leader.run_left, leader.control_state), (0.0, 'returning'))
+        # the chart clock stands still while loading and during the pause
+        self.assertEqual(leader.run_info()['telemetry']['time'], 10.0)
 
     def test_demo_loops_and_recording_continues_automatically(self):
         action = collect_ui.np.zeros(6, dtype=collect_ui.np.float32)

@@ -1,4 +1,4 @@
-# Môi trường của server SkyNex (.venv-windows), Python 3.12. Cài bằng Cai_dat_SkyNex.cmd.
+# Môi trường của server VISTA (.venv-windows), Python 3.12. Cài bằng Cai_dat_VISTA.cmd.
 # torch/torchvision bản CUDA 13.0 được cài trước từ https://download.pytorch.org/whl/cu130 (hoặc /cpu).
 lerobot[dataset,multi_task_dit]==0.7.0
 rustypot==1.13.1

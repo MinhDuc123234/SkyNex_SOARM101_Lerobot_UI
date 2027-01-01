@@ -1,7 +1,7 @@
-"""Let a SkyNex policy run drive the simulator as if it were the real SO-101 follower.
+"""Let a VISTA policy run drive the simulator as if it were the real SO-101 follower.
 
 The simulator is started in policy mode (SKYNEX_SCENE_MODE=policy) and listens on 127.0.0.1:SKYNEX_POLICY_PORT.
-inference_worker.py (SkyNex's own Python, the same code that drives the real robot) connects twice:
+inference_worker.py (VISTA's own Python, the same code that drives the real robot) connects twice:
 
 * an observation connection: {"op": "obs", "after": seq} -> the next rendered snapshot
   {"seq", "state": [6 joint values, leader units as recorded in the datasets], "images": {camera: base64 jpeg}}
@@ -73,7 +73,7 @@ class PolicyLink:
         self.server.bind(('127.0.0.1', self.port))
         self.server.listen(4)
         threading.Thread(target=self._accept, daemon=True).start()
-        self.log(f'[POLICY] waiting for SkyNex on 127.0.0.1:{self.port}')
+        self.log(f'[POLICY] waiting for VISTA on 127.0.0.1:{self.port}')
 
     def _accept(self):
         while True:
@@ -195,7 +195,7 @@ def encode_jpeg(rgb):
 
 
 class SimClient:
-    """Client side (SkyNex's inference worker): one JSON-lines connection to the simulator."""
+    """Client side (VISTA's inference worker): one JSON-lines connection to the simulator."""
 
     def __init__(self, port, token, timeout=5.0):
         self.sock = socket.create_connection(('127.0.0.1', int(port)), timeout=timeout)

@@ -1,4 +1,4 @@
-# Python environments and bundled runtime (too large; carried by Dong_goi_SkyNex.cmd)
+# Python environments and bundled runtime (too large; carried by Dong_goi_VISTA.cmd)
 .venv-windows/
 runtime/
 stimulate/stimulate/venv/
@@ -21,6 +21,7 @@ cap_nhat_sao_luu/
 *.zip
 *.zip.part
 SkyNex_mang_di_*/
+VISTA_mang_di_*/
 *.bak
 stimulate.zip
 

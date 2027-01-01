@@ -28,7 +28,7 @@ SCENE_MODE = os.environ.get('SKYNEX_SCENE_MODE', '')
 SCENE_NAME = os.environ.get('SKYNEX_SCENE_NAME', '')
 SCENE_FILE = os.environ.get('SKYNEX_SCENE_FILE', '')
 SCENE_LAYOUT = os.environ.get('SKYNEX_SCENE_LAYOUT', '')  # layout to start from (collection and setup)
-# Policy mode (a "model chạy mô phỏng" run from SkyNex): no leader, the model drives the arm through sim_policy_bridge.
+# Policy mode (a "model chạy mô phỏng" run from VISTA): no leader, the model drives the arm through sim_policy_bridge.
 POLICY_PORT = os.environ.get('SKYNEX_POLICY_PORT', '')
 POLICY_TOKEN = os.environ.get('SKYNEX_POLICY_TOKEN', '')
 
@@ -53,7 +53,7 @@ def gl_renderer(app):
 
 
 def write_status(app, force=False):
-    """Share the session state with the SkyNex server (read by the Collect Data dialog)."""
+    """Share the session state with the VISTA server (read by the Collect Data dialog)."""
     folder = os.environ.get('SKYNEX_DATA_DIR')
     if not folder:
         return
@@ -72,7 +72,7 @@ def write_status(app, force=False):
     if auto is not None:
         info['auto_failed'] = auto._failed
     if s.ds is not None and s.cfg is not None:
-        # Remember where the dataset lives (ds is dropped after finalize) so SkyNex can find it
+        # Remember where the dataset lives (ds is dropped after finalize) so VISTA can find it
         # even when this simulator was not launched by the running server.
         repo = str(s.cfg.repo_id)
         app.skynex_dataset = {'name': repo.split('/', 1)[1] if repo.startswith('local/') else repo,
@@ -109,7 +109,7 @@ def write_status(app, force=False):
 
 
 def browser_window_with_skynex():
-    """Top-level browser window whose active tab is the SkyNex page (window title starts with the page title)."""
+    """Top-level browser window whose active tab is the VISTA page (window title starts with the page title)."""
     if os.name != 'nt':
         return None
     from ctypes import wintypes
@@ -124,7 +124,7 @@ def browser_window_with_skynex():
             return True
         title = ctypes.create_unicode_buffer(n + 1)
         user32.GetWindowTextW(hwnd, title, n + 1)
-        if not title.value.startswith('SkyNex'):
+        if not title.value.startswith('VISTA'):
             return True
         cls = ctypes.create_unicode_buffer(128)
         user32.GetClassNameW(hwnd, cls, 128)
@@ -142,9 +142,9 @@ def browser_window_with_skynex():
 
 
 def open_skynex(app, action, path=''):
-    """Go back to SkyNex in the tab that is already open instead of opening a new one: the request is published in
+    """Go back to VISTA in the tab that is already open instead of opening a new one: the request is published in
     collect_status.json (the page polls it and opens the right panel) and that browser window is brought to the
-    front. Only when no window shows the SkyNex tab is a new tab opened."""
+    front. Only when no window shows the VISTA tab is a new tab opened."""
     app.skynex_request = {'id': os.urandom(6).hex(), 'action': action, 't': sim.time.time()}
     write_status(app, force=True)
     hwnd = browser_window_with_skynex()
@@ -153,7 +153,7 @@ def open_skynex(app, action, path=''):
         if user32.IsIconic(hwnd):
             user32.ShowWindow(hwnd, 9)  # SW_RESTORE
         user32.SetForegroundWindow(hwnd)
-        app.log('[SKYNEX] switched to the open SkyNex tab')
+        app.log('[SKYNEX] switched to the open VISTA tab')
         return
     webbrowser.open(SKYNEX_URL + path)
 
@@ -188,7 +188,7 @@ def streaming_writer(LeRobotDataset):
     LeRobot's default saves every episode by spawning one process per camera to encode its PNG frames: on Windows
     each process imports torch again, so saving 6 s of 3 cameras took ~11 s, and that came on top of the
     preparation time. Encoding during the episode makes the save ~0.5 s, so the wait between episodes is the time
-    set in SkyNex. Same codec (AV1) as before, so existing datasets can still be resumed. drop_on_full=False:
+    set in VISTA. Same codec (AV1) as before, so existing datasets can still be resumed. drop_on_full=False:
     a busy encoder slows the loop (frames are then repeated to keep real speed) instead of losing frames.
     """
     if getattr(LeRobotDataset, '_skynex_streaming', False):
@@ -247,7 +247,7 @@ def preload_dataset_code():
 
 
 def watch_skynex(app):
-    """Close the simulator when its SkyNex server process exits on Windows."""
+    """Close the simulator when its VISTA server process exits on Windows."""
     try:
         pid = int(os.environ.get('SKYNEX_PARENT_PID', '0'))
         if os.name != 'nt' or pid <= 0:
@@ -676,7 +676,7 @@ def add_top_yolo_button(app, win):
 def add_setup_toolbar(app):
     """Toolbar of the scene setup mode: drag lamps and trays in the 3D view, then save the arrangement."""
     win = tk.Toplevel(app)
-    win.title('SkyNex · Scene setup')
+    win.title('VISTA · Scene setup')
     win.attributes('-topmost', True)
     win.resizable(False, False)
     win.configure(bg='#111c2d')
@@ -716,12 +716,12 @@ def add_setup_toolbar(app):
             with app.lock:
                 path, data = layouts.save(app, SCENE_NAME, SCENE_FILE or None)
         except (ValueError, OSError, RuntimeError) as exc:
-            messagebox.showerror('SkyNex', f'Could not save layout: {exc}', parent=win)
+            messagebox.showerror('VISTA', f'Could not save layout: {exc}', parent=win)
             return False
         app.scene_saved_sig = scene_signature(app)
         app.scene_saved_at = data['saved_at']
         app.log(f'[SCENE] layout "{SCENE_NAME}" saved to {path}')
-        tell(f'Saved "{SCENE_NAME}" at {data["saved_at"][-8:]} · select this layout in SkyNex when collecting data')
+        tell(f'Saved "{SCENE_NAME}" at {data["saved_at"][-8:]} · select this layout in VISTA when collecting data')
         write_status(app, force=True)
         return True
     button('save', 'Save layout', save_scene, accent=True)
@@ -744,7 +744,7 @@ def add_setup_toolbar(app):
         if app.scene_dirty:
             win.attributes('-topmost', False)
             try:
-                answer = messagebox.askyesnocancel('SkyNex', f'Layout "{SCENE_NAME}" has unsaved changes.\n\n'
+                answer = messagebox.askyesnocancel('VISTA', f'Layout "{SCENE_NAME}" has unsaved changes.\n\n'
                                                    'Yes = save · No = discard · Cancel = stay', parent=win)
             finally:
                 win.attributes('-topmost', True)
@@ -753,7 +753,7 @@ def add_setup_toolbar(app):
         returning = True
         open_skynex(app, 'collect', '/?collect=collect')
         app.on_close()
-    button('return', '← Back to SkyNex', return_to_skynex)
+    button('return', '← Back to VISTA', return_to_skynex)
 
     button('vision', 'YOLO \u00b7 Top', lambda: show_top_yolo(app))
 
@@ -909,7 +909,7 @@ def no_recording_in_setup(original):
 
 
 def add_policy_toolbar(app):
-    """Toolbar while a SkyNex model drives the simulator: arrange / reset the scene between runs, go back."""
+    """Toolbar while a VISTA model drives the simulator: arrange / reset the scene between runs, go back."""
     app.log_panel.master.grid_remove()
     link = app._policy_link
     win = tk.Frame(app, bg='#111c2d')
@@ -1013,13 +1013,13 @@ def add_policy_toolbar(app):
     def return_to_skynex():
         nonlocal returning
         if link.active and not messagebox.askyesno(
-                'SkyNex', 'The model is controlling the arm. Closing the simulator will stop the run.\n\nClose anyway?', parent=win):
+                'VISTA', 'The model is controlling the arm. Closing the simulator will stop the run.\n\nClose anyway?', parent=win):
             return
         returning = True
         open_skynex(app, 'models')
         app.on_close()
-    button('return', '← Back to SkyNex', return_to_skynex)
-    tk.Label(win, text='Run the model in SkyNex. Drag lamps or trays between runs.',
+    button('return', '← Back to VISTA', return_to_skynex)
+    tk.Label(win, text='Run the model in VISTA. Drag lamps or trays between runs.',
              bg='#111c2d', fg='#7f93a8', anchor='w', padx=10).pack(fill='x', pady=(0, 4))
 
     buttons["vision"] = add_top_yolo_button(app, win)
@@ -1053,9 +1053,9 @@ def add_policy_toolbar(app):
             model = link.run_info.get('model', '')
             text = f'● Model {model} controlling · {link.command_fps():.0f} commands/sec'
         elif link.clients:
-            text = 'SkyNex connected · loading model / waiting for camera…'
+            text = 'VISTA connected · loading model / waiting for camera…'
         else:
-            text = 'Waiting for SkyNex to start the model'
+            text = 'Waiting for VISTA to start the model'
         status.set(text)
         write_status(app)
         win.after(300, refresh)
@@ -1095,7 +1095,7 @@ def apply_scripted_view_theme(scene, model):
 
 
 def style_scripted_simulator(app):
-    """Match the simulator controls to SkyNex while keeping camera pixels unchanged."""
+    """Match the simulator controls to VISTA while keeping camera pixels unchanged."""
     from tkinter import ttk
     style = ttk.Style(app)
     style.theme_use('clam')
@@ -1169,7 +1169,7 @@ def style_scripted_simulator(app):
     tk.Label(tab, text='Joint angles in degrees  •  gripper leader: 0–100',
              bg='#101b2e', fg='#93a9bd', font=('Segoe UI', 8), anchor='w',
              wraplength=320, justify='left').grid(row=4, column=0, columnspan=3, sticky='ew', pady=(9, 0))
-    app.title('SkyNex | Pick & Place Simulator')
+    app.title('VISTA | Pick & Place Simulator')
 
 
 def bind_run_keys(app, toggle, reset):
@@ -1254,6 +1254,7 @@ def add_scripted_toolbar(app):
     def refresh():
         if not win.winfo_exists():
             return
+        gl_renderer(app)  # name of the graphics card, shown in the web page
         state=leader.control_state
         if pending['reset']:
             worker=getattr(leader,'_worker',None)
@@ -1301,7 +1302,7 @@ def add_toolbar(app):
     if SCENE_MODE == 'scripted':
         return add_scripted_toolbar(app)
     win = tk.Toplevel(app)
-    win.title('SkyNex · Collect')
+    win.title('VISTA · Collect')
     win.attributes('-topmost', True)
     win.resizable(False, False)
     win.configure(bg='#111c2d')
@@ -1360,7 +1361,7 @@ def add_toolbar(app):
                 app.after(250, finish_when_saved)
                 return
             if app.session.err:
-                messagebox.showerror('SkyNex', 'Dataset save failed. Check the simulator log before closing.', parent=win)
+                messagebox.showerror('VISTA', 'Dataset save failed. Check the simulator log before closing.', parent=win)
                 nonlocal returning
                 returning = False
                 return
@@ -1368,12 +1369,12 @@ def add_toolbar(app):
             app.on_close()
         finish_when_saved()
 
-    button('return', '← Back to SkyNex', return_to_skynex)
+    button('return', '← Back to VISTA', return_to_skynex)
 
     def upload():
-        """Uploading happens in SkyNex: it shows the dataset, the account and asks for confirmation."""
+        """Uploading happens in VISTA: it shows the dataset, the account and asks for confirmation."""
         open_skynex(app, 'upload', '/?dataset=upload')  # preview, then upload in the dataset manager
-        status.set('SkyNex opened · confirm upload in browser')
+        status.set('VISTA opened · confirm upload in browser')
 
     button('upload', 'Upload HF', upload)
 
@@ -1440,7 +1441,7 @@ def add_toolbar(app):
         from tkinter import simpledialog
         win.attributes('-topmost', False)
         try:
-            name = simpledialog.askstring('SkyNex', 'Layout name:', parent=win)
+            name = simpledialog.askstring('VISTA', 'Layout name:', parent=win)
         finally:
             win.attributes('-topmost', True)
         name = (name or '').strip()[:60]
@@ -1524,7 +1525,7 @@ def add_toolbar(app):
         if note['text'] and sim.time.time() < note['until']:
             text = note['text']
         pin_state.set(where_reset())
-        if not status.get().startswith('SkyNex opened') or st != sim.Session.DONE:
+        if not status.get().startswith('VISTA opened') or st != sim.Session.DONE:
             status.set(text)
         write_status(app)
         sync_calibration_offsets(app)  # also after a recalibration while connected
@@ -1573,7 +1574,11 @@ if __name__ == '__main__':
     sim.pp.add_fingertip_pads = add_pads_and_grasp_welds
     sim.Session.continue_at = None
     sim.open_dataset = open_dataset_streaming(sim.open_dataset)
-    preload_dataset_code()
+    if SCENE_MODE == 'scripted':
+        from sim_yolo_vision import preload_torch
+        preload_torch()
+    else:
+        preload_dataset_code()
     sim.Session.tick = tick_waiting_for_continue(sim.Session.tick)
     sim.Session.rerecord = rerecord_cancels_countdown(sim.Session.rerecord)
     sim.App.reset_lamps = keep_dragged_lamps(reset_lamps_releasing_grasp)
@@ -1606,7 +1611,7 @@ if __name__ == '__main__':
                 def decorate(scene):
                     if SCENE_MODE == 'scripted':
                         apply_scripted_view_theme(scene, app.w.model)
-                    if guide is not None:
+                    elif guide is not None:  # helps a person who drives the leader; GLF-ACT needs no landing mark
                         guide.draw(scene, data, grasp.held if grasp is not None else None)
                 scene_hook = decorate
         return original_gl_render(gl, data, camera, option, w, h, scene_hook)

@@ -1,0 +1,14 @@
+<style>
+.home{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1480px;margin:0 auto;padding-top:18px}
+.glf-card{display:flex;align-items:center;gap:16px;min-width:0;padding:18px 20px;border:1px solid #5b4a33;border-radius:14px;background:linear-gradient(110deg,#2b2620 0%,#17233a 62%)}
+.glf-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#ffc17422;color:#ffc174}.glf-icon .material-symbols-outlined{font-size:26px}
+.glf-card h2{margin:0;font-size:19px;font-weight:600;color:#edf3ff}
+.glf-card button{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:12px 20px;background:#ffc174;color:#472a00;font-size:14px;font-weight:600;cursor:pointer}
+.glf-card button:hover{background:#ffd29b}.glf-card button:focus-visible{outline:2px solid #ffc174;outline-offset:3px}
+@media(max-width:760px){.glf-card{flex-wrap:wrap}.glf-card button{width:100%;margin:0;justify-content:center}}
+</style>
+<article class="glf-card">
+ <span class="glf-icon" aria-hidden="true"><span class="material-symbols-outlined">precision_manufacturing</span></span>
+ <div><h2>GLF-ACT</h2></div>
+ <button type="button" id="glf-prepare">Chuẩn bị mô phỏng</button>
+</article>

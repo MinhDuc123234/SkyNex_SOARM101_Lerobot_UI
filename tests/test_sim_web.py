@@ -31,6 +31,22 @@ class SimWebBridgeTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             bridge.receive({'token': old, 'frame': self.frame})
 
+    def test_run_telemetry_is_checked_and_restarts_with_a_new_run(self):
+        def send(time, target=None):
+            sample = {'time': time, 'measured': [0.0] * 6, 'target': target or [1.0] * 6}
+            bridge.receive({'token': self.token, 'frame': {**self.frame, 'details': {
+                'run': {'state': 'running', 'telemetry': sample, 'command_fps': 30.0, 'camera_fps': 'x'}}}})
+            return [s['telemetry']['time'] for s in bridge.snapshot(compact=True).get('telemetry_history', [])]
+        self.assertEqual(send(0.0), [0.0])
+        self.assertEqual(send(0.2), [0.0, 0.2])
+        self.assertEqual(send(0.2), [0.0, 0.2])
+        self.assertEqual(send(0.4, [1.0] * 5), [0.0, 0.2])
+        self.assertEqual(send(0.4, [float('nan')] * 6), [0.0, 0.2])
+        entry = bridge.snapshot(compact=True)['telemetry_history'][0]
+        self.assertEqual((entry['command_fps'], entry['camera_fps']), (30.0, None))
+        self.assertNotIn('telemetry_history', bridge.snapshot(compact=True, watch=False))
+        self.assertEqual(send(0.1), [0.1])
+
     def test_commands_and_pointer_validation(self):
         bridge.receive({'token': self.token, 'frame': self.frame})
         bridge.command('pause')

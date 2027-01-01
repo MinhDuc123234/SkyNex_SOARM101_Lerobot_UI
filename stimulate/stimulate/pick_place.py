@@ -678,9 +678,13 @@ def lamp_body_pos(model, data, idx):
     return data.xpos[model.body(f"halogen_{idx}").id].copy()
 
 
-def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print, after_lift=None, lamp_pos=None):
+def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print, after_lift=None, lamp_pos=None, wander=None, approach=None, lift=None, lower=None):
     """after_lift: optional callback run once the lamp should hang in the gripper; it may raise to abort the place.
-    lamp_pos: optional callback -> base centre of the lamp (e.g. measured by a camera) instead of the simulator's own."""
+    lamp_pos: optional callback -> base centre of the lamp (e.g. measured by a camera) instead of the simulator's own.
+    wander: optional callback (point, tilt, gripper, radius): search around a point and end exactly on it.
+    approach: optional callback (pre, grasp, tilt, a): replaces the way from the transit pose down to the lamp neck.
+    lift: optional callback (grasp, pre, tilt, a): replaces the way up with the lamp.
+    lower: optional callback (top, place, pre, tilt) -> point reached above the hole, instead of `pre`."""
     lamp_pos = lamp_pos or (lambda: lamp_body_pos(model, data, lamp_idx))
     lamp = lamp_pos()  # KNOWN position (base centre of the lamp)
     neck = lamp + np.array([0, 0, NECK_Z])
@@ -690,10 +694,13 @@ def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print, 
     grasp = neck - GRASP_SHIFT * x_axis  # neck sits GRASP_SHIFT in front of the fixed jaw
     pre = grasp - a * APPROACH_DIST
     log(f"  pick  lamp {lamp_idx} at ({lamp[0]:.3f}, {lamp[1]:.3f})   tilt={np.degrees(tilt):.0f} deg")
-    rob.goto_pose(pre - a * SAFE_LIFT, tilt, g=G_OPEN)  # transit (high)
-    rob.move_line(pre - a * SAFE_LIFT, pre, tilt, g=G_OPEN)
-    rob.move_line(pre, grasp, tilt, g=G_OPEN)  # straight down onto the neck
-    rob.hold(0.3)
+    if approach is not None:
+        approach(pre, grasp, tilt, a)
+    else:
+        rob.goto_pose(pre - a * SAFE_LIFT, tilt, g=G_OPEN)  # transit (high)
+        rob.move_line(pre - a * SAFE_LIFT, pre, tilt, g=G_OPEN)
+        rob.move_line(pre, grasp, tilt, g=G_OPEN)  # straight down onto the neck
+        rob.hold(0.3)
     rob.gripper(G_CLOSE, 0.9)  # squeeze
     rob.hold(0.4)
 
@@ -702,8 +709,11 @@ def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print, 
     offset = lamp_pos() - pinch_p
     log(f"        grasp offset lamp-pinch = {np.round(offset * 1000, 1)} mm")
 
-    rob.move_line(grasp, pre, tilt, g=G_CLOSE)  # lift
-    rob.move_line(pre, pre - a * SAFE_LIFT, tilt, g=G_CLOSE)
+    if lift is not None:
+        lift(grasp, pre, tilt, a)
+    else:
+        rob.move_line(grasp, pre, tilt, g=G_CLOSE)  # lift
+        rob.move_line(pre, pre - a * SAFE_LIFT, tilt, g=G_CLOSE)
     if after_lift is not None:
         after_lift()
 
@@ -717,7 +727,12 @@ def pick_and_place(rob: Robot, model, data, lamp_idx, slot_xy, tilt, log=print, 
     top2 = pre2 - a2 * SAFE_LIFT
     log(f"  place lamp {lamp_idx} at ({slot_xy[0]:.3f}, {slot_xy[1]:.3f})")
     rob.goto_pose(top2, tilt, g=G_CLOSE, speed=CARRY_SPEED)  # slow joint-space carry (the lamp must not swing out)
-    rob.move_line(top2, pre2, tilt, g=G_CLOSE)
+    if wander is not None:
+        wander(top2, tilt, G_CLOSE, 0.010)
+    if lower is not None:
+        pre2 = lower(top2, place_pinch, pre2, tilt)
+    else:
+        rob.move_line(top2, pre2, tilt, g=G_CLOSE)
 
     def lamp_in_hand():  # FK of the arm + known lamp pose -> where the lamp hangs in the gripper
         return lamp_pos() - rob.pinch()[0]

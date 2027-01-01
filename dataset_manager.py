@@ -1,4 +1,4 @@
-"""SkyNex dataset manager: browse, preview, merge, clean and upload the LeRobot datasets on this computer.
+"""VISTA dataset manager: browse, preview, merge, clean and upload the LeRobot datasets on this computer.
 
 Only datasets found by collect_hub.local_datasets() can be read or changed, and only files inside them are served.
 Merge / delete / upload run as one background job at a time (dataset_jobs.py in its own process).

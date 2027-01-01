@@ -1,4 +1,4 @@
-"""Make a copied SkyNex folder work on this machine (run by Mo_SkyNex_Windows.cmd before the server starts).
+"""Make a copied VISTA folder work on this machine (run by Mo_VISTA_Windows.cmd before the server starts).
 
 Only standard library: it runs with the bundled runtime\\python312 before the venvs are usable.
   1. Python environments: a venv's pyvenv.cfg (and uv's python.exe trampoline) name the Python it was made
@@ -24,7 +24,7 @@ VENVS = (ROOT / '.venv-windows', ROOT / 'stimulate' / 'stimulate' / 'venv')
 
 
 def say(text):
-    print('[SkyNex] ' + text, flush=True)
+    print('[VISTA] ' + text, flush=True)
 
 
 def lerobot_home():
@@ -141,7 +141,7 @@ def main():
         if fix_venv(venv):
             say(f'Đã trỏ {venv.name} sang Python đi kèm ({RUNTIME})')
     if not (ROOT / '.venv-windows' / 'pyvenv.cfg').is_file():
-        say('Thiếu thư mục .venv-windows: hãy chép đủ cả thư mục SkyNex.')
+        say('Thiếu thư mục .venv-windows: hãy chép đủ cả thư mục VISTA.')
         return 1
     changed = relocate_data()
     if changed:

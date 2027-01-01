@@ -1,4 +1,4 @@
-"""Read SkyNex's built-in scripted simulator controller descriptor."""
+"""Read VISTA's built-in scripted simulator controller descriptor."""
 import pickle
 import zipfile
 from pathlib import Path

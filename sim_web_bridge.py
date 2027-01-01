@@ -8,6 +8,21 @@ _last_view = 0.0
 _scene_jpeg = None
 _scene_seq = 0
 _commands = []
+_telemetry = []   # joint samples of the current GLF-ACT run, for the charts
+
+def _keep_telemetry(run):
+    """Add the newest sample of a GLF-ACT run; a clock that went back means a new run."""
+    sample=run.get('telemetry') if isinstance(run,dict) else None
+    number=lambda v: isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
+    if not isinstance(sample,dict):
+        _telemetry.clear();return
+    if not number(sample.get('time')) or any(not isinstance(sample.get(k),list) or len(sample[k])!=6 or not all(map(number,sample[k])) for k in ('measured','target')):
+        return
+    if _telemetry and sample['time']<_telemetry[-1]['telemetry']['time']: _telemetry.clear()
+    if _telemetry and sample['time']==_telemetry[-1]['telemetry']['time']: return
+    _telemetry.append({'telemetry':{k:sample[k] for k in ('time','measured','target')},
+                       **{k:run[k] if number(run.get(k)) else None for k in ('command_fps','camera_fps')}})
+    del _telemetry[:-200]
 
 def prepare():
     global _token, _frame, _last, _last_view, _scene_jpeg, _scene_seq, _commands
@@ -18,6 +33,7 @@ def prepare():
         _last_view = 0.0
         _scene_jpeg = None
         _commands = []
+        _telemetry.clear()
         return _token
 
 def receive(data):
@@ -53,12 +69,15 @@ def receive(data):
             return [{field:clean_text(row.get(field,''),80) for field in fields}
                     for row in rows[:12] if isinstance(row,dict)]
         run=details.get('run')
+        _keep_telemetry(run)
         details_clean={
             'run':{key:(value if isinstance(value,(int,float)) and math.isfinite(value) else clean_text(value or '',200)) for key,value in run.items() if key in ('state','load_started_at','started_at','elapsed','duration','updated_at','message')} if isinstance(run,dict) else None,
             'leader':clean_text(details.get('leader',''),200),
             'locked':bool(details.get('locked',False)),
             'yolo_enabled':bool(details.get('yolo_enabled',False)),
             'yolo_loaded':bool(details.get('yolo_loaded',False)),
+            'yolo_device':clean_text(details.get('yolo_device',''),80),
+            'gpu':clean_text(details.get('gpu',''),80),
             'joints':clean_rows('joints',('joint','leader','target','actual')),
             'record':{key:clean_text(details.get('record',{}).get(key,'--'),80)
                       for key in ('state','episode','episodes','frames')} if isinstance(details.get('record',{}),dict) else {},
@@ -79,7 +98,8 @@ def snapshot(compact=False, watch=True):
         active = _frame is not None and time.monotonic() - _last < 3
         if not active: return {'active':False}
         if compact:
-            return {'active':True, **_frame, 'images':{k:v for k,v in _frame['images'].items() if k!='scene'}}
+            history={'telemetry_history':list(_telemetry)} if watch and _telemetry else {}
+            return {'active':True, **_frame, **history, 'images':{k:v for k,v in _frame['images'].items() if k!='scene'}}
         return {'active':True, **_frame}
 
 def scene_after(sequence):

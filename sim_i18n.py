@@ -1,6 +1,6 @@
 """Vietnamese texts of the simulator window.
 
-The simulator (collect_ui.py, collect_toolbar_entry.py, sim_yolo_vision.py) is written in English. When SkyNex opens it
+The simulator (collect_ui.py, collect_toolbar_entry.py, sim_yolo_vision.py) is written in English. When VISTA opens it
 with SKYNEX_LANGUAGE=vi, install() translates every text on its way to Tk, so the simulator code itself stays unchanged.
 Code that reads a text back (cget, StringVar.get) still gets the English original: the web panel translates it itself.
 """
@@ -8,7 +8,7 @@ import re
 
 EXACT = {
     # window and tabs
-    'SO-101 sim  -  teleoperation data collection': 'SkyNex · Thu dữ liệu trong mô phỏng SO-101',
+    'SO-101 sim  -  teleoperation data collection': 'VISTA · Thu dữ liệu trong mô phỏng SO-101',
     '1  Leader': '1  Leader', '2  Record': '2  Ghi', '3  Mapping': '3  Ánh xạ', '4  Scene': '4  Cảnh', 'Log': 'Nhật ký',
     # leader tab
     'Serial port': 'Cổng serial', 'Refresh': 'Làm mới', 'Leader id': 'Leader id', 'Connect': 'Kết nối',
@@ -79,13 +79,13 @@ EXACT = {
     'Top camera is not available.': 'Chưa có hình camera Top.', 'Choose YOLO .pt model': 'Chọn model YOLO .pt',
     'Rotate 180°': 'Xoay 180°',
     # toolbars
-    'SkyNex · Collect': 'SkyNex · Thu dữ liệu', 'SkyNex · Scene setup': 'SkyNex · Bố trí cảnh',
+    'VISTA · Collect': 'VISTA · Thu dữ liệu', 'VISTA · Scene setup': 'VISTA · Bố trí cảnh',
     'Drag lamps or trays with the left mouse button · right-drag to rotate the view\n'
     'Place trays before lamps. Recording is disabled in this mode.':
         'Giữ chuột trái trên đèn hoặc khay rồi kéo để di chuyển · chuột phải xoay góc nhìn\n'
         'Nên đặt khay trước rồi mới đặt đèn. Không ghi dữ liệu ở chế độ này.',
     'Save layout': 'Lưu bố trí', 'Save layout…': 'Lưu bố trí…', 'Lamps to black tray': 'Đèn về khay đen',
-    'Reset lamps': 'Đèn về lúc mở', '← Back to SkyNex': '← Về SkyNex',
+    'Reset lamps': 'Đèn về lúc mở', '← Back to VISTA': '← Về VISTA',
     'All lamps returned to the black tray': 'Mọi đèn đã về khay đen',
     'Lamps returned to the black tray': 'Đèn đã về khay đen',
     'Lamps returned to their opening positions': 'Đèn đã về vị trí lúc mở',
@@ -93,16 +93,16 @@ EXACT = {
     'Run model in simulation': 'Chạy model trong mô phỏng', '▶ Select / run model': '▶ Chọn / chạy model',
     '⏸ Pause': '⏸ Tạm dừng', '▶ Resume': '▶ Tiếp tục', '⌂ Return to rest': '⌂ Về tư thế nghỉ', 'Reset scene': 'Reset cảnh',
     '📌 Pin positions': '📌 Giữ vị trí này', '↺ Restore opening layout': '↺ Bố trí lúc mở',
-    'Run the model in SkyNex. Drag lamps or trays between runs.':
-        'Chạy model trong SkyNex. Giữa các lần chạy có thể kéo đèn / khay.',
+    'Run the model in VISTA. Drag lamps or trays between runs.':
+        'Chạy model trong VISTA. Giữa các lần chạy có thể kéo đèn / khay.',
     'The model is controlling the arm. Closing the simulator will stop the run.\n\nClose anyway?':
         'Model đang điều khiển tay robot. Đóng simulator sẽ dừng phiên chạy.\n\nVẫn đóng?',
     'Trays and lamps restored to their opening positions': 'Khay và đèn đã về như lúc mở simulator',
     '📌 Pinned · scene reset returns lamps here': '📌 Đã ghim · reset cảnh sẽ đưa đèn về đây',
     'Model paused · arm holding position': 'Model tạm dừng · tay giữ nguyên vị trí',
     'Stopping and returning to rest': 'Đang dừng và về tư thế nghỉ',
-    'SkyNex connected · loading model / waiting for camera…': 'Đã kết nối SkyNex · đang nạp model / chờ hình camera…',
-    'Waiting for SkyNex to start the model': 'Đang chờ SkyNex chạy model',
+    'VISTA connected · loading model / waiting for camera…': 'Đã kết nối VISTA · đang nạp model / chờ hình camera…',
+    'Waiting for VISTA to start the model': 'Đang chờ VISTA chạy model',
     '● Start recording': '● Bắt đầu ghi', 'Save episode': 'Lưu episode', '▶ Continue recording': '▶ Tiếp tục ghi',
     'Redo': 'Ghi lại', 'Pause': 'Tạm dừng', 'Resume': 'Tiếp tục', 'Object positions:': 'Vị trí vật:',
     'Virtual leader · automated pick and place': 'Leader giả lập · tự động gắp và đặt',
@@ -111,7 +111,7 @@ EXACT = {
     'Dataset save failed · check simulator log': 'Lưu dataset bị lỗi · xem nhật ký simulator',
     'Dataset save failed. Check the simulator log before closing.':
         'Lưu dataset bị lỗi. Hãy xem nhật ký simulator trước khi đóng.',
-    'SkyNex opened · confirm upload in browser': 'Đã mở SkyNex · xác nhận upload trong trình duyệt',
+    'VISTA opened · confirm upload in browser': 'Đã mở VISTA · xác nhận upload trong trình duyệt',
     'Select Continue recording to resume': 'Bấm Tiếp tục ghi để ghi tiếp',
     'Moved lamps remain for the next episode · select Pin positions to keep them, or Reset scene to return them to the black tray':
         'Đèn vừa dời giữ nguyên cho episode sau · bấm Giữ vị trí này để giữ lâu dài, hoặc Reset cảnh để về khay đen',
@@ -154,13 +154,13 @@ EXACT = {
     'Target': 'Mục tiêu',
     'Actual': 'Thực tế',
     'Joint angles in degrees  •  gripper leader: 0–100': 'Góc khớp tính bằng độ  •  tay gắp của leader: 0–100',
-    'SkyNex | Pick & Place Simulator': 'SkyNex | Simulator gắp và đặt',
+    'VISTA | Pick & Place Simulator': 'VISTA | Simulator gắp và đặt',
     'SIM CONTROL': 'ĐIỀU KHIỂN SIM',
     '▶  Run': '▶  Chạy',
     '⏸  Pause': '⏸  Tạm dừng',
     '↺  Reset scene': '↺  Reset cảnh',
     'Return to rest': 'Về tư thế nghỉ',
-    'Back to SkyNex': 'Về SkyNex',
+    'Back to VISTA': 'Về VISTA',
     'pinned (unsaved)': 'đã ghim (chưa lưu)', 'pinned positions': 'vị trí đã ghim', 'black tray': 'khay đen',
     'in hole': 'đúng hốc', 'near': 'gần đúng', 'not over hole': 'chưa ở trên hốc',
 }
@@ -195,8 +195,8 @@ TEMPLATES = (
     ('Layout "{a}" has unsaved changes.\n\nYes = save · No = discard · Cancel = stay',
      'Bố trí "{a}" chưa được lưu.\n\nYes = lưu · No = bỏ thay đổi · Cancel = ở lại'),
     ('Could not save layout: {a}', 'Không lưu được bố trí: {a}'),
-    ('Saved "{a}" at {b} · select this layout in SkyNex when collecting data',
-     'Đã lưu "{a}" lúc {b} · chọn bố trí này trong SkyNex khi thu dữ liệu'),
+    ('Saved "{a}" at {b} · select this layout in VISTA when collecting data',
+     'Đã lưu "{a}" lúc {b} · chọn bố trí này trong VISTA khi thu dữ liệu'),
     ('Saved layout "{a}" · future episodes reset to these positions', 'Đã lưu bố trí "{a}" · các episode sau reset về vị trí này'),
     ('{a} · unsaved', '{a} · chưa lưu'),
     ('Saved {a}', 'Đã lưu {a}'),

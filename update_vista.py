@@ -1,4 +1,7 @@
-"""Bring this SkyNex folder to the newest version on GitHub (run by Cap_nhat_SkyNex.cmd).
+"""Bring this VISTA folder to the newest version on GitHub.
+
+Cap_nhat_VISTA.cmd runs it on request; Mo_VISTA_Windows.cmd runs it with --auto at every start. The automatic run never
+asks, never touches program files edited on this machine and never keeps VISTA from opening.
 
 Only standard library. A folder made with "git clone" is updated with git; a folder unpacked from GitHub's ZIP is
 updated by downloading the new ZIP. Models, datasets, calibration and settings are not part of the repository, so they
@@ -22,10 +25,16 @@ ROOT = Path(__file__).resolve().parent
 REPO = 'MinhDuc123234/SkyNex_SOARM101_Lerobot_UI'
 BRANCH = 'main'
 STATE = Path('studio_data_windows') / 'skynex_version.json'      # ZIP folders: which version the files came from
-MARKER = Path('.venv-windows') / 'skynex_installed.txt'          # written when Cai_dat_SkyNex.cmd has finished
-DEPENDENCIES = ('Cai_dat_SkyNex.cmd', 'requirements-portable.txt', 'stimulate/requirements-sim.txt')
+MARKER = Path('.venv-windows') / 'skynex_installed.txt'          # written when Cai_dat_VISTA.cmd has finished
+DEPENDENCIES = ('Cai_dat_VISTA.cmd', 'requirements-portable.txt', 'stimulate/requirements-sim.txt')
 PRIVATE = {'studio_data', 'studio_data_windows', 'portable_extras', 'runtime', '.venv-windows', '.git',
            'cap_nhat_sao_luu'}
+
+
+NETWORK_S = 30            # seconds to wait for GitHub; less in the automatic run
+AUTO_NETWORK_S = 8
+AUTO_EDITED = ('Có bản mới trên GitHub, nhưng file chương trình trên máy này đã được sửa nên không tự cập nhật.\n'
+               'Muốn lấy bản mới, hãy bấm đúp Cap_nhat_VISTA.cmd.')
 
 
 class UpdateError(Exception):
@@ -50,22 +59,26 @@ def ask(question):
 
 
 # ---- folder made with git clone
-def git(root, *args, check=True):
+def git(root, *args, check=True, timeout=None):
     run = subprocess.run(['git', *args], cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace',
-                         stdin=subprocess.DEVNULL)
+                         stdin=subprocess.DEVNULL, timeout=timeout, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
     if check and run.returncode:
         raise UpdateError(f'git {args[0]}: ' + (run.stderr or run.stdout).strip()[-600:])
     return run
 
 
-def update_git(root, confirm=ask):
+def auto_confirm(question):
+    raise UpdateError(AUTO_EDITED)
+
+
+def update_git(root, confirm=ask, timeout=None):
     """Returns True when files changed."""
     if not shutil.which('git'):
         raise UpdateError('Thư mục này tạo bằng git clone nhưng máy không có Git. Cài Git tại https://git-scm.com rồi chạy lại.')
     branch = git(root, 'rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
     if branch != BRANCH:
         raise UpdateError(f'Đang ở nhánh "{branch}", chỉ tự cập nhật nhánh "{BRANCH}".')
-    git(root, 'fetch', '--quiet', 'origin', BRANCH)
+    git(root, 'fetch', '--quiet', 'origin', BRANCH, timeout=timeout)
     here, there = (git(root, 'rev-parse', name).stdout.strip() for name in ('HEAD', 'FETCH_HEAD'))
     if here == there:
         return False
@@ -81,7 +94,7 @@ def update_git(root, confirm=ask):
         say('Các file chương trình đã bị sửa trên máy này:\n' + changed)
         if not confirm('Cất các thay đổi đó vào git stash rồi cập nhật?'):
             raise UpdateError('Đã dừng, chưa thay đổi gì.')
-        git(root, 'stash', 'push', '-m', 'SkyNex: trước khi cập nhật ' + time.strftime('%Y-%m-%d %H:%M'))
+        git(root, 'stash', 'push', '-m', 'VISTA: trước khi cập nhật ' + time.strftime('%Y-%m-%d %H:%M'))
         say('Đã cất. Muốn lấy lại: git stash pop')
     try:
         git(root, 'merge', '--ff-only', '--quiet', there)
@@ -94,8 +107,8 @@ def update_git(root, confirm=ask):
 
 # ---- folder unpacked from GitHub's ZIP
 def download(url, accept=None):
-    request = urllib.request.Request(url, headers={'User-Agent': 'SkyNex-updater', **({'Accept': accept} if accept else {})})
-    return urllib.request.urlopen(request, timeout=30)
+    request = urllib.request.Request(url, headers={'User-Agent': 'VISTA-updater', **({'Accept': accept} if accept else {})})
+    return urllib.request.urlopen(request, timeout=NETWORK_S)
 
 
 def newest_version():
@@ -115,7 +128,7 @@ def fetch_zip(version, target):
 
 
 def zip_files(archive):
-    """{path inside SkyNex: archive name}; anything outside the program's own files is refused."""
+    """{path inside VISTA: archive name}; anything outside the program's own files is refused."""
     files = {}
     for info in archive.infolist():
         parts = PurePosixPath(info.filename).parts[1:]           # the first folder is <repo>-<version>
@@ -125,7 +138,7 @@ def zip_files(archive):
             raise UpdateError(f'File tải về có đường dẫn không hợp lệ: {info.filename}')
         files['/'.join(parts)] = info.filename
     if 'studio_server.py' not in files:
-        raise UpdateError('File tải về không phải SkyNex.')
+        raise UpdateError('File tải về không phải VISTA.')
     return files
 
 
@@ -177,13 +190,26 @@ def apply_zip(root, zip_path, version):
     return count, backup if saved else None
 
 
-def update_zip(root):
-    version = newest_version()
+def edited_files(root, known):
+    """Program files that are no longer as the last update wrote them."""
+    return [name for name, mark in known.items()
+            if not (root / name).is_file() or digest((root / name).read_bytes()) != mark]
+
+
+def update_zip(root, auto=False):
     try:
-        if json.loads((root / STATE).read_text(encoding='utf-8')).get('version') == version:
-            return False
+        state = json.loads((root / STATE).read_text(encoding='utf-8'))
+        known, current = dict(state.get('files', {})), state.get('version')
     except (OSError, ValueError, AttributeError):
-        pass
+        known, current = {}, None
+    if auto and not known:      # a fresh ZIP does not say which version it is
+        say('Bấm đúp Cap_nhat_VISTA.cmd một lần để bật tự cập nhật cho bản tải ZIP này.')
+        return False
+    version = newest_version()
+    if current == version:
+        return False
+    if auto and edited_files(root, known):
+        raise UpdateError(AUTO_EDITED)
     say('Đang tải bản mới từ GitHub...')
     with tempfile.TemporaryDirectory() as folder:
         package = Path(folder) / 'skynex.zip'
@@ -208,21 +234,56 @@ def libraries_current(root):
 
 
 def install_libraries(root):
-    say('Thư viện Python cần cài thêm hoặc cập nhật, đang chạy Cai_dat_SkyNex.cmd...')
+    say('Thư viện Python cần cài thêm hoặc cập nhật, đang chạy Cai_dat_VISTA.cmd...')
     packages = Path(root) / '.venv-windows' / 'Lib' / 'site-packages'
     mode = ['cpu'] if any(packages.glob('torch-*+cpu.dist-info')) else ['cuda'] if any(packages.glob('torch-*.dist-info')) else []
-    return subprocess.run(['cmd', '/c', r'.\Cai_dat_SkyNex.cmd', *mode], cwd=root,
+    return subprocess.run(['cmd', '/c', r'.\Cai_dat_VISTA.cmd', *mode], cwd=root,
                           env={**os.environ, 'SKYNEX_NO_PAUSE': '1'}).returncode == 0
+
+
+def auto_update(root):
+    """At the start of VISTA: update if that is simple, otherwise say why not. VISTA opens in every case."""
+    global NETWORK_S
+    NETWORK_S = AUTO_NETWORK_S
+    with socket.socket() as sock:
+        sock.settimeout(1)
+        if sock.connect_ex(('127.0.0.1', 8766)) == 0:
+            return              # already open: its files are in use
+    say('Đang kiểm tra bản mới trên GitHub...')
+    try:
+        if (root / '.git').exists():
+            changed = update_git(root, confirm=auto_confirm, timeout=AUTO_NETWORK_S)
+        else:
+            changed = update_zip(root, auto=True)
+        if changed:
+            say('Đã cập nhật lên bản mới nhất. Nếu giao diện vẫn như cũ, bấm Ctrl+F5 trong trình duyệt.')
+    except UpdateError as exc:
+        say(str(exc))
+        return
+    except subprocess.TimeoutExpired:
+        say('GitHub không trả lời, bỏ qua cập nhật lần này.')
+        return
+    except Exception as exc:
+        say(f'Bỏ qua cập nhật lần này: {exc}')
+        return
+    if not libraries_current(root):
+        if not changed:
+            say('Thư viện chưa khớp với bản này. Nếu VISTA báo lỗi, hãy bấm đúp Cap_nhat_VISTA.cmd.')
+        elif not install_libraries(root):
+            say('Chưa cài xong thư viện. Hãy kiểm tra mạng rồi bấm đúp Cap_nhat_VISTA.cmd.')
 
 
 def main():
     if '--mark-installed' in sys.argv:
         (ROOT / MARKER).write_text(dependency_mark(ROOT), encoding='utf-8')
         return 0
+    if '--auto' in sys.argv:
+        auto_update(ROOT)
+        return 0
     with socket.socket() as sock:
         sock.settimeout(1)
         if sock.connect_ex(('127.0.0.1', 8766)) == 0:
-            say('SkyNex đang mở. Hãy đóng simulator và cửa sổ SkyNex rồi chạy lại file này.')
+            say('VISTA đang mở. Hãy đóng simulator và cửa sổ VISTA rồi chạy lại file này.')
             return 1
     say('Đang kiểm tra bản mới trên GitHub...')
     try:
@@ -237,7 +298,7 @@ def main():
     if not libraries_current(ROOT) and not install_libraries(ROOT):
         say('Chưa cài xong thư viện. Hãy kiểm tra mạng rồi chạy lại file này.')
         return 1
-    say('Xong. Bấm đúp Mo_SkyNex_Windows.cmd để mở SkyNex.')
+    say('Xong. Bấm đúp Mo_VISTA_Windows.cmd để mở VISTA.')
     return 0
 
 

@@ -78,6 +78,24 @@ def delete_layout(data_dir, file):
     return {'ok': True}
 
 
+def display_adapters():
+    """Names of the graphics adapters from the Windows display API: immediate, also while the PC is busy."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Device(ctypes.Structure):
+        _fields_ = [('cb', wintypes.DWORD), ('name', wintypes.WCHAR * 32), ('text', wintypes.WCHAR * 128),
+                    ('flags', wintypes.DWORD), ('id', wintypes.WCHAR * 128), ('key', wintypes.WCHAR * 128)]
+    names, device = [], Device()
+    device.cb = ctypes.sizeof(device)
+    for index in range(64):
+        if not ctypes.windll.user32.EnumDisplayDevicesW(None, index, ctypes.byref(device), 0):
+            break
+        if device.id.upper().startswith('PCI') and device.text and device.text not in names:
+            names.append(device.text)
+    return names
+
+
 def detect_gpus():
     """Graphics adapters Windows reports, split into discrete (NVIDIA / Radeon RX) and integrated (in the CPU)."""
     global _gpus, _gpu_expiry
@@ -96,11 +114,11 @@ def detect_gpus():
 
     names = []
     if os.name == 'nt':
-        names = query(['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'])
-        for name in query(['powershell.exe', '-NoProfile', '-Command',
-                           '(Get-CimInstance Win32_VideoController).Name']):
-            if name not in names:
-                names.append(name)
+        names = display_adapters()
+        if not names:  # slow on a busy PC, so only when the display API knows nothing
+            names = query(['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'])
+            names += [name for name in query(['powershell.exe', '-NoProfile', '-Command',
+                                              '(Get-CimInstance Win32_VideoController).Name']) if name not in names]
     discrete = [n for n in names if 'NVIDIA' in n.upper() or re.search(r'RADEON.*\b(RX|PRO)\b', n.upper())]
     integrated = [n for n in names if n not in discrete and 'BASIC' not in n.upper()]
     _gpu_expiry = time.monotonic() + 30 if discrete or integrated else 0.0
@@ -120,7 +138,7 @@ def policy_sim(root, data_dir, settings):
         if running and _policy.get('pid') == _process.pid:
             return {**_policy, 'started': False}
         if running:
-            raise ValueError('Simulator đang mở để thu dữ liệu hoặc sắp xếp cảnh. Bấm "Về SkyNex" trên thanh nổi '
+            raise ValueError('Simulator đang mở để thu dữ liệu hoặc sắp xếp cảnh. Bấm "Về VISTA" trên thanh nổi '
                              'của simulator để đóng nó, rồi chạy lại model.')
     import secrets
     import socket
@@ -209,8 +227,7 @@ def launch(root, data_dir, settings):
             return started(*spawn(args, env))
 
         if settings.get('mode') == 'scripted':
-            env = {**layout_env, 'SKYNEX_SCENE_MODE': 'scripted', 'SKYNEX_RUN_SECONDS': str(int(settings.get('duration') or 0)),
-                   'SKYNEX_LAUNCH_AT': f'{time.time():.3f}'}
+            env = {**layout_env, 'SKYNEX_SCENE_MODE': 'scripted', 'SKYNEX_RUN_SECONDS': str(int(settings.get('duration') or 0))}
             return started(*spawn(layout_args, env))
 
         if settings.get('mode') == 'setup':

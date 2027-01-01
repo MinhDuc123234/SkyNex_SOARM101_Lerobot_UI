@@ -279,7 +279,7 @@ def add_language_switch(html):
         attrs=re.sub(r'\saria-current="page"', '', attrs)
         return '<a'+attrs+'>Simulator</a>'
     html=re.sub(r'<a\b([^>]*data-path="check-device"[^>]*)>.*?</a>',simulator_nav,html,count=1,flags=re.S)
-    html=html.replace('</head>','<title>SkyNex</title></head>',1)
+    html=html.replace('</head>','<title>VISTA</title></head>',1)
     marker='>v0.7</span>'
     button='>v0.7</span><button id="language-switch" type="button" aria-label="Tiếng Việt · Switch to English" title="Tiếng Việt · Switch to English"><svg data-flag="vn" viewBox="0 0 30 20" aria-hidden="true"><path fill="#da251d" d="M0 0h30v20H0z"/><path fill="#ffeb00" d="m15 3 1.65 5.05h5.31l-4.3 3.12 1.64 5.05L15 13.1l-4.3 3.12 1.64-5.05-4.3-3.12h5.31z"/></svg></button>'
     html=html.replace(marker,button,1)
@@ -291,25 +291,22 @@ def page():
     h=re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com[^>]*>', "", h)
     h=re.sub(r'<link[^>]*href="https://fonts\.gstatic\.com[^>]*>', "", h)
     h=h.replace('<script src="https://cdn.tailwindcss.com"></script>', '<link rel="stylesheet" href="/assets/fonts.css"><script src="/assets/tailwind.js"></script>')
-    # Keep the search control; models are supplied with SkyNex.
-    start=h.index('<div class="flex items-center gap-space-sm shrink-0">',h.index("<!-- Header / Action Strip -->"))
-    end=h.index('</div>\n</section>',start)+len('</div>')
-    h=h[:start]+h[end:]
-    panel=(ROOT/"library_controls.html").read_text(encoding="utf-8").replace("<!--ACTIONS-->","")
-    marker=h.index("<!-- Filter & Controls Toolbar -->")
+    # Home: the robot viewer on top, the GLF-ACT card below it. Collect Data opens from the left menu, also over the simulator.
     collect=(ROOT/"collect_data_ui.html").read_text(encoding="utf-8")
     # The dataset manager lives in the "Dataset & Upload" tab of the Collect Data dialog.
     collect=collect.replace("<!--DATASET-MANAGER-->",(ROOT/"dataset_manager_ui.html").read_text(encoding="utf-8"),1)
-    h=h[:marker]+collect+panel+(ROOT/"sim_web_panel.html").read_text(encoding="utf8")+"""
-<div id="notice" role="status" class="hidden"></div><div class="library-sections"><details class="library-group" open><summary class="library-group-heading"><div><span class="library-eyebrow">THƯ VIỆN CỦA BẠN</span><h2>Model mô phỏng</h2><p>Model dùng để chạy robot giả lập.</p></div><span class="library-heading-actions"><span id="studio-model-count" class="library-count"></span><span class="library-chevron" aria-hidden="true">⌄</span></span></summary><div id="models" class="model-grid"></div><p id="empty" class="library-empty" hidden>Chưa có model mô phỏng trong SkyNex.</p></details></div></div></main></div><script src="/studio.js"></script></body></html>"""
+    part=lambda name:(ROOT/name).read_text(encoding="utf-8")
+    h=(h[:h.index("<!-- Header / Action Strip -->")]+part("sim_web_panel.html")
+       +'<div class="home">'+part("robot_viewer.html")+part("glf_card.html")+'</div></div></main></div>'+collect
+       +'<script src="/studio.js"></script></body></html>')
     prepare=(ROOT/"prepare_dialog.html").read_text(encoding="utf-8")
-    h=h.replace('<script src="/studio.js"></script>', (ROOT/"model_dialog.html").read_text(encoding="utf-8")+prepare+'<script src="/studio.js"></script><script src="/sim_web_view.js"></script><script src="/inference_client.js"></script><script src="/inference_charts.js"></script><script src="/inference_settings_ui.js"></script><script src="/prepare_modal.js"></script>')
+    h=h.replace('<script src="/studio.js"></script>', prepare+'<script src="/studio.js"></script><script src="/sim_web_view.js"></script><script src="/inference_client.js"></script><script src="/inference_charts.js"></script><script src="/inference_settings_ui.js"></script><script src="/prepare_modal.js"></script>')
     h=h.replace('data-path="main" href="#"','data-path="main" href="/"')
     a=h.index('<div class="flex flex-col gap-space-xs px-space-sm py-space-sm rounded-lg bg-surface-container-lowest'); b=h.index('</aside>',a)
     h=h[:a]+'<div id="system" class="p-space-sm text-on-surface-variant">Đang kiểm tra môi trường…</div>'+h[b:]
     a=h.index('<header class='); b=h.index('</header>',a)+len('</header>')
     account=(ROOT/"hf_account.html").read_text(encoding="utf-8")  # Hugging Face login, top right
-    return add_language_switch(h[:a]+'<header class="fixed top-0 left-64 right-0 h-14 bg-surface-dim z-40 px-space-xl flex items-center gap-space-md border-b border-surface-container-high text-on-surface-variant"><span>Workspace / SkyNex</span>'+account+'</header>'+h[b:])
+    return add_language_switch(h[:a]+'<header class="fixed top-0 left-64 right-0 h-14 bg-surface-dim z-40 px-space-xl flex items-center gap-space-md border-b border-surface-container-high text-on-surface-variant"><span>Workspace / VISTA</span>'+account+'</header>'+h[b:])
 
 def serial_ports():
     return [item['path'] for item in windows_serial_devices()]
@@ -477,7 +474,7 @@ def inference_start(model_id,checkpoint,duration,prompt,fps=30,settings=None,tar
     if not isinstance(duration,int) or isinstance(duration,bool) or not 1<=duration<=3600: raise ValueError('Thời gian chạy phải từ 1 đến 3600 giây.')
     if not isinstance(prompt,str) or len(prompt)>2000: raise ValueError('Prompt không hợp lệ.')
     if not isinstance(fps,int) or isinstance(fps,bool) or not 1<=fps<=60: raise ValueError('FPS phải là số nguyên từ 1 đến 60.')
-    if target != 'sim': raise ValueError('SkyNex chỉ hỗ trợ chạy model trong mô phỏng.')
+    if target != 'sim': raise ValueError('VISTA chỉ hỗ trợ chạy model trong mô phỏng.')
     with lock:
         if inference_process is not None: raise ValueError('Một phiên model đang chạy.')
         model=next((item for item in available_models() if item.get('id')==model_id),None)
@@ -767,7 +764,7 @@ def calibration_start(role,identity,replace=False,expected_profile=None):
         with lock:
             expired=(calibration_session.get("id")==session_id and calibration_session.get("state")=="connecting" and process.poll() is None)
             if expired:
-                calibration_session.update(state="error",message="Khởi tạo LeRobot quá 45 giây. Kiểm tra dây USB, nguồn robot, cổng Windows và cài đặt SkyNex.")
+                calibration_session.update(state="error",message="Khởi tạo LeRobot quá 45 giây. Kiểm tra dây USB, nguồn robot, cổng Windows và cài đặt VISTA.")
         if expired:
             try:
                 if os.name=="nt": subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False,timeout=10)
@@ -924,9 +921,9 @@ class Handler(BaseHTTPRequestHandler):
             if path in ("/api/sim-web", "/api/sim-web-scene") and not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?",self.headers.get("Host",""),re.IGNORECASE):
                 return self.js(403,{"error":"Invalid host."})
             if path=="/": self.reply(200,page(),"text/html; charset=utf-8")
-            elif path in ("/device","/prepare"):  # old real-robot pages: SkyNex only runs the simulator now
+            elif path in ("/device","/prepare"):  # old real-robot pages: VISTA only runs the simulator now
                 self.send_response(302); self.send_header("Location","/"); self.send_header("Content-Length","0"); self.end_headers()
-            elif path in ("/sim_web_view.js","/studio.js","/prepare_modal.js","/inference_client.js","/inference_charts.js","/inference_settings_ui.js","/i18n.js"): self.reply(200,(ROOT/path.lstrip("/")).read_bytes(),"text/javascript; charset=utf-8")
+            elif path in ("/sim_web_view.js","/robot_viewer.js","/studio.js","/prepare_modal.js","/inference_client.js","/inference_charts.js","/inference_settings_ui.js","/i18n.js"): self.reply(200,(ROOT/path.lstrip("/")).read_bytes(),"text/javascript; charset=utf-8")
             elif path=="/api/ports": self.js(200,serial_ports())
             elif path=="/api/port-devices": self.js(200,serial_port_devices())
             elif path=="/api/windows-port-devices": self.js(200,windows_serial_devices())
@@ -1154,7 +1151,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e: self.js(500,{"error":str(e)})
 if __name__=="__main__":
     port=int(os.environ.get('SKYNEX_PORT','8765'))
-    print(f"SkyNex: http://127.0.0.1:{port}",flush=True)
+    print(f"VISTA: http://127.0.0.1:{port}",flush=True)
     server=ThreadingHTTPServer(("127.0.0.1",port),Handler)
     try:
         server.serve_forever()

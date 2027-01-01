@@ -1,15 +1,15 @@
-"""Pack SkyNex (code, 3D simulator, Python environments, settings) to carry it to another Windows machine.
+"""Pack VISTA (code, 3D simulator, Python environments, settings) to carry it to another Windows machine.
 
-    python pack_skynex.py                      # asks what to include, then writes a .zip
-    python pack_skynex.py --dest E:\\ --models --datasets --folder --yes
-    python pack_skynex.py --dry-run            # only list what would be packed and its size
+    python pack_vista.py                      # asks what to include, then writes a .zip
+    python pack_vista.py --dest E:\\ --models --datasets --folder --yes
+    python pack_vista.py --dry-run            # only list what would be packed and its size
 
-Always included: SkyNex code and UI, stimulate\\ (MuJoCo scene + its venv), .venv-windows, runtime\\python312
+Always included: VISTA code and UI, stimulate\\ (MuJoCo scene + its venv), .venv-windows, runtime\\python312
 (a copy of the Python 3.12 both venvs were made from), studio_data_windows settings, calibration, scene layouts,
 and LeRobot's calibration folder (leader/follower used by the simulator).
 Optional: the models of the library (--models) and the local LeRobot datasets (--datasets).
 Never included: studio_data\\ (old WSL edition), stimulate.zip, __pycache__, logs, *.bak.
-On the other machine: unzip, then double-click Mo_SkyNex_Windows.cmd (portable_setup.py fixes the paths).
+On the other machine: unzip, then double-click Mo_VISTA_Windows.cmd (portable_setup.py fixes the paths).
 """
 import argparse
 import json
@@ -60,7 +60,7 @@ def library_models():
         try:
             rel = Path(str(e.get('path', ''))).resolve().relative_to(DATA.resolve()).parts
         except ValueError:
-            continue  # a model outside SkyNex (e.g. Hugging Face cache): import it again on the new machine
+            continue  # a model outside VISTA (e.g. Hugging Face cache): import it again on the new machine
         if len(rel) >= 2 and rel[0] == 'models' and (DATA / 'models' / rel[1]).is_dir():
             out.add(DATA / 'models' / rel[1])
     return sorted(out)
@@ -73,7 +73,7 @@ def local_datasets():
 
 
 def plan(models, datasets):
-    """List of (file, archive path inside SkyNex/)."""
+    """List of (file, archive path inside VISTA/)."""
     items = []
     for entry in sorted(ROOT.iterdir()):
         if entry.name in TOP_SKIP or entry.suffix.lower() in SUFFIX_SKIP:
@@ -115,8 +115,8 @@ def ask(question, default):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Đóng gói SkyNex để chép sang máy khác.')
-    ap.add_argument('--dest', help='thư mục đặt bản đóng gói (mặc định: thư mục cha của SkyNex)')
+    ap = argparse.ArgumentParser(description='Đóng gói VISTA để chép sang máy khác.')
+    ap.add_argument('--dest', help='thư mục đặt bản đóng gói (mặc định: thư mục cha của VISTA)')
     ap.add_argument('--models', action='store_true', help='kèm các model trong thư viện')
     ap.add_argument('--datasets', action='store_true', help='kèm dataset LeRobot trong máy')
     ap.add_argument('--folder', action='store_true', help='chép thành thư mục thay vì file .zip')
@@ -136,7 +136,7 @@ def main():
     total = sum(f.stat().st_size for f, _ in items)
     dest = Path(a.dest).expanduser() if a.dest else ROOT.parent
     stamp = time.strftime('%Y%m%d')
-    target = dest / (f'SkyNex_mang_di_{stamp}' if a.folder else f'SkyNex_mang_di_{stamp}.zip')
+    target = dest / (f'VISTA_mang_di_{stamp}' if a.folder else f'VISTA_mang_di_{stamp}.zip')
     groups = {}
     for f, arc in items:
         key = '/'.join(arc.parts[:2]) if arc.parts[0] in ('studio_data_windows', 'portable_extras', 'stimulate',
@@ -165,7 +165,7 @@ def main():
             print(f'  {done * 100 // max(total, 1):3d}%  {size_text(done)} / {size_text(total)}', flush=True)
 
     if a.folder:
-        base = target / 'SkyNex'
+        base = target / 'VISTA'
         for f, arc in items:
             out = base / arc
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -178,13 +178,13 @@ def main():
         with zipfile.ZipFile(part, 'w', allowZip64=True) as z:
             for f, arc in items:
                 store = f.suffix.lower() in STORE
-                z.write(f, ('SkyNex' / arc).as_posix(), compress_type=zipfile.ZIP_STORED if store else zipfile.ZIP_DEFLATED,
+                z.write(f, ('VISTA' / arc).as_posix(), compress_type=zipfile.ZIP_STORED if store else zipfile.ZIP_DEFLATED,
                         compresslevel=None if store else 1)
                 progress(f.stat().st_size)
-            z.writestr('SkyNex/studio_data_windows/skynex_root.json', marker())
+            z.writestr('VISTA/studio_data_windows/skynex_root.json', marker())
         os.replace(part, target)
     print(f'Xong sau {int(time.time() - t0)} giây: {target}')
-    print('Trên máy mới: giải nén, mở thư mục SkyNex, bấm đúp Mo_SkyNex_Windows.cmd (xem HUONG_DAN_CHUYEN_MAY.md).')
+    print('Trên máy mới: giải nén, mở thư mục VISTA, bấm đúp Mo_VISTA_Windows.cmd (xem HUONG_DAN_CHUYEN_MAY.md).')
     return 0
 
 

@@ -46,8 +46,8 @@
   model={name:'glf-act',target:'sim',checkpoints:[]};simMode=true;glfMode=true;
   dialog.classList.add('prepare-sim','prepare-glf');simPanel.hidden=false;
   document.querySelector('#prepare-dialog-title').textContent='Chuẩn bị chạy trong mô phỏng';
-  document.querySelector('#modal-prompt-hint').textContent='';document.querySelector('#modal-duration').value='300';status.textContent='';loadLayouts();
-  document.querySelector('#modal-model-name').textContent='glf-act';
+  document.querySelector('#modal-prompt-hint').textContent='';document.querySelector('#modal-duration').value='600';status.textContent='';loadLayouts();
+  document.querySelector('#modal-model-name').textContent='GLF-ACT';
   select.replaceChildren(new Option('pick_place_sim · glf-act','builtin'));
   document.querySelector('#modal-run').textContent='Mở sim & chạy model';
   buildSimCams();clearError();dialog.showModal();
@@ -74,7 +74,7 @@
    if(run.disabled)return;
    const durationInput=document.querySelector('#modal-duration'),duration=durationInput.valueAsNumber;clearError();
    if(!durationInput.checkValidity()||!Number.isInteger(duration)){warning('Thời gian chạy phải là số giây nguyên lớn hơn 0.');errorBox.hidden=false;return}
-   const {layout,gpu,reset}=simSettings();
+   const {gpu,reset}=simSettings(),layout='';  // always the default scene: the dialog has no layout choice
    run.disabled=true;window.skynexGlfLaunch={at:Date.now()/1000,duration};
    try{const r=await fetch('/api/scripted-sim-launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({duration,layout,gpu,reset})});const d=await r.json();if(!r.ok)throw Error(d.error||d.message||'Could not start GLF-ACT');dialog.close();window.skynexOpenSim?.()}
    catch(e){window.skynexGlfLaunch=null;clearError();warning(e.message);errorBox.hidden=false}

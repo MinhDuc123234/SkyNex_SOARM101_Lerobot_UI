@@ -1757,7 +1757,7 @@ class App(tk.Tk):
             existing.lift()
             return
         win = self.camera_windows[camera] = tk.Toplevel(self)
-        win.title("SkyNex | " + camera.title())
+        win.title("VISTA | " + camera.title())
         win.configure(bg="#101820")
         win.geometry("640x518")
         win.minsize(280, 220)

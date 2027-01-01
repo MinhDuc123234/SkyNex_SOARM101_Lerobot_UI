@@ -1,0 +1,31 @@
+<style>
+.robot-viewer{position:relative;height:max(470px,calc(100vh - 238px));border:1px solid #27324a;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 60% 35%,#1d2c45 0%,#0d172b 72%)}
+.robot-viewer canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.robot-viewer canvas:active{cursor:grabbing}
+.robot-viewer-title{position:absolute;left:18px;top:16px;pointer-events:none}
+.robot-viewer-title h2{font-size:18px;font-weight:600;color:#dae2fd;margin:0}.robot-viewer-title p{font-size:12px;color:#a5acc0;margin:4px 0 0}
+.robot-viewer-status{position:absolute;inset:0;display:grid;place-items:center;color:#b9c5de;font-size:13px;pointer-events:none}.robot-viewer-status[hidden]{display:none}
+.joint-panel{position:absolute;left:14px;bottom:14px;width:340px;max-width:calc(100% - 28px);box-sizing:border-box;padding:12px 14px;border:1px solid #35445f;border-radius:12px;background:#0b1526e6;color:#dae2fd}
+.joint-panel-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.joint-panel-head strong{font-size:13px;margin-right:auto}
+.joint-panel button{border:1px solid #42536b;background:#18263a;color:#c9d6ea;font-size:12px;padding:4px 9px;border-radius:7px;cursor:pointer}
+.joint-panel button:hover{border-color:#ffc174}.joint-panel button:focus-visible,.joint-panel input:focus-visible{outline:2px solid #ffc174;outline-offset:1px}
+.joint-units{display:flex}.joint-units button:first-child{border-radius:7px 0 0 7px}.joint-units button:last-child{border-radius:0 7px 7px 0;border-left:0}
+.joint-units button[aria-pressed=true]{background:#ffc174;border-color:#ffc174;color:#472a00;font-weight:600}
+.joint-row{display:grid;grid-template-columns:92px minmax(0,1fr) 74px;align-items:center;gap:10px;min-height:30px;font-size:12px}
+.joint-row label{color:#b9c5de;font-family:Consolas,monospace;white-space:nowrap}
+.joint-row input[type=range]{width:100%;accent-color:#ffc174;cursor:pointer}
+.joint-row input[type=number]{width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid #35445f;border-radius:6px;background:#060e20;color:#edf5ff;font:12px Consolas,monospace;text-align:right}
+@media(max-width:760px){.robot-viewer{height:auto}.robot-viewer canvas{height:340px}.robot-viewer-status{bottom:auto;height:340px}.joint-panel{position:static;width:auto;max-width:none;border-width:1px 0 0;border-radius:0}}
+</style>
+<section class="robot-viewer" id="robot-viewer" aria-label="Robot 3D">
+ <canvas></canvas>
+ <div class="robot-viewer-title"><h2>SO-ARM101 Follower</h2><p>Kéo để xoay · lăn chuột để phóng to · chuột phải để di chuyển</p></div>
+ <div class="robot-viewer-status" role="status">Đang tải mô hình 3D…</div>
+ <div class="joint-panel" hidden>
+  <div class="joint-panel-head"><strong>Điều khiển khớp</strong>
+   <div class="joint-units" role="group" aria-label="Đơn vị góc"><button type="button" data-unit="deg" aria-pressed="true">Degree</button><button type="button" data-unit="rad" aria-pressed="false">Radian</button></div>
+   <button type="button" data-reset>Về 0</button></div>
+  <div data-joints></div>
+ </div>
+</section>
+<script type="importmap">{"imports":{"three":"/assets/so101/three.module.js"}}</script>
+<script type="module" src="/robot_viewer.js"></script>

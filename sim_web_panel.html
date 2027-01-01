@@ -13,7 +13,6 @@ body.simulator-mode [data-sim-nav] {background:#23364a!important;color:#b6f1df!i
 .sim-web-gripper{position:absolute;top:10px;right:10px;width:clamp(120px,14%,180px);background:#091a25;border:2px solid #4ed3b5;pointer-events:none}
 .sim-web-gripper-head{padding:3px 6px;color:#92f0d6;font:10px Consolas,monospace}
 .sim-web-gripper img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
-.sim-web-gripper .sim-web-gripper-status{min-height:26px;padding:4px 6px;color:#ffe4a3;font-size:11px;font-weight:600;white-space:pre-line}
 .sim-web-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(260px,1.7fr);gap:5px;align-items:stretch}
 .sim-web-camera{position:relative;align-self:stretch;min-width:0;box-sizing:border-box;background:#101e30;border:2px solid #30465c;border-radius:4px;overflow:hidden;cursor:zoom-in}
 .sim-web-camera::before{content:'';display:block;padding-top:75%}
@@ -52,7 +51,7 @@ body.simulator-mode [data-sim-nav] {background:#23364a!important;color:#b6f1df!i
  <div class="sim-web-main">
   <img data-image="scene" alt="Simulation scene">
   <div class="sim-web-hud"><strong data-role="heading">Simulator</strong><span data-role="hud"></span></div>
-  <div class="sim-web-gripper"><div class="sim-web-gripper-head">Gripper camera - preview</div><img data-image="gripper" alt="Gripper camera"><div class="sim-web-gripper-status" data-role="gripper-status"></div></div>
+  <div class="sim-web-gripper"><div class="sim-web-gripper-head">Gripper camera - preview</div><img data-image="gripper" alt="Gripper camera"></div>
   <span data-role="waiting">Waiting for simulator...</span>
  </div>
  <div class="sim-web-bottom">
@@ -60,11 +59,11 @@ body.simulator-mode [data-sim-nav] {background:#23364a!important;color:#b6f1df!i
   <div class="sim-web-camera"><span>observation.images.side</span><img data-image="side" alt="Side camera"></div>
   <div class="sim-web-camera"><span>observation.images.opposite</span><img data-image="opposite" alt="Opposite camera"></div>
   <div class="sim-web-controls-panel">
-   <div class="sim-web-controls-title">SIM CONTROL</div><div class="sim-model-timing" data-role="policy-timing" hidden><strong data-role="policy-phase">Preparing model...</strong><small data-role="policy-message" class="sim-model-message" role="status"></small><div><span>Model load wait</span><b data-role="policy-load-time">00:00</b></div><div><span>Run time remaining</span><b data-role="policy-remaining">--:--</b></div></div><div class="sim-web-status" data-role="status" role="status">Connecting to simulator...</div><div class="sim-web-lock-note" data-role="object-lock" hidden>Object movement is locked while the model is active. Stop the model to move objects.</div>
+   <div class="sim-web-controls-title">SIM CONTROL</div><div class="sim-model-timing" data-role="policy-timing" hidden><strong data-role="policy-phase">Preparing model...</strong><small data-role="policy-message" class="sim-model-message" role="status"></small><div><span>Model load wait</span><b data-role="policy-load-time">00:00</b></div><div><span>Run time remaining</span><b data-role="policy-remaining">--:--</b></div></div><div class="sim-web-status" data-role="status" role="status">Connecting to simulator...</div><div class="sim-web-keys"><span>3D rendering</span>: <span data-role="gpu">--</span><br><span>YOLO runs on</span>: <span data-role="yolo-device">--</span></div><div class="sim-web-lock-note" data-role="object-lock" hidden>Object movement is locked while the model is active. Stop the model to move objects.</div>
    <div class="sim-web-controls">
     <button type="button" data-action="run">Run</button><button type="button" data-action="resume">Run</button>
     <button type="button" data-action="pause">Pause</button><button type="button" data-action="reset">Reset scene</button>
-    <button type="button" data-action="rest" title="Stop the model and return the arm to rest">Stop &amp; return</button><button type="button" data-action="vision">YOLO models</button><button type="button" data-action="yolo_toggle" aria-pressed="false" title="Turn YOLO detection on or off for the top camera">YOLO: Off</button>
+    <button type="button" data-action="rest" title="Stop the model and return the arm to rest">Stop &amp; return</button><button type="button" data-action="vision">YOLO models</button><button type="button" data-action="yolo_toggle" aria-pressed="false" title="Turn YOLO detection on or off for the top camera">YOLO: loading...</button>
     <button type="button" data-action="pin">Pin positions</button><button type="button" data-action="start_layout">Opening layout</button>
     <button type="button" data-action="rerun" title="Put the scene back and run again with the same settings">Reset &amp; rerun</button>
    </div>

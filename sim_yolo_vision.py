@@ -2,12 +2,53 @@
 import queue
 import os
 import shutil
+import sys
 import tempfile
 import time
 import threading
 import tkinter as tk
 from tkinter import filedialog
 from pathlib import Path
+
+from sim_auto_leader import scene_shown
+
+_torch_lock = threading.Lock()
+
+
+class _CudaTorch:
+    """Import hook: PyTorch of the VISTA server (CUDA build) instead of the simulator's own CPU build."""
+    NAMES = ('torch', 'torchvision', 'torchgen', 'functorch')
+
+    def __init__(self, folder):
+        self.folder = str(folder)
+
+    def find_spec(self, name, path=None, target=None):
+        if name in self.NAMES:
+            from importlib.machinery import PathFinder
+            return PathFinder.find_spec(name, [self.folder])
+        return None
+
+
+def import_torch():
+    """PyTorch for YOLO, on the NVIDIA card when the server's CUDA build is there (both use the same Python)."""
+    with _torch_lock:
+        if 'torch' not in sys.modules:
+            folder = Path(__file__).resolve().parent / '.venv-windows' / 'Lib' / 'site-packages'
+            if any(folder.glob('torch-*+cu*.dist-info')) and any(folder.glob('torchvision-*+cu*.dist-info')):
+                sys.meta_path.insert(0, _CudaTorch(folder))
+        import torch
+        return torch
+
+
+def preload_torch():
+    """The library takes several seconds: read it while MuJoCo opens. The models wait for the scene."""
+    def load():
+        try:
+            import_torch()
+            from ultralytics import YOLO  # noqa: F401
+        except Exception as exc:  # the model load reports the same problem in the YOLO window
+            print('[YOLO] PyTorch:', exc, flush=True)
+    threading.Thread(target=load, daemon=True).start()
 
 
 def classify_placement(lamp_boxes, hole_masks, shape, threshold=0.2):
@@ -54,7 +95,7 @@ def model_dir():
 
 
 def bundled_model(role):
-    """The weights that come with SkyNex, used until the user loads others."""
+    """The weights that come with VISTA, used until the user loads others."""
     return Path(__file__).resolve().parent / 'models' / 'builtin' / 'yolo' / (role + '.pt')
 
 
@@ -94,13 +135,14 @@ class VisionWindow:
     def __init__(self, app, sim):
         self.app, self.sim = app, sim
         self.win = tk.Toplevel(app)
-        self.win.title('SkyNex | Simulator YOLO')
+        self.win.title('VISTA | Simulator YOLO')
         self.win.configure(bg='#111c2d')
         self.win.protocol('WM_DELETE_WINDOW', self.win.withdraw)
         self.commands, self.results = queue.Queue(), queue.Queue()
         self.overlay = None
         self.updated = 0.0
         self.loaded = False
+        self.device = ''          # what the models run on
         self.restore = available_models()
         self.enabled = tk.BooleanVar(value=True)
         tk.Checkbutton(self.win, text="YOLO on Top", variable=self.enabled, command=self._toggle,
@@ -110,7 +152,7 @@ class VisionWindow:
         self.ready = set()        # roles with a loaded model
         self.hole_memory = None   # GLF-ACT: masks of all holes, also those now hidden under a lamp
         self.photo = None
-        self.win.title('SkyNex | YOLO - Camera Top')
+        self.win.title('VISTA | YOLO - Camera Top')
         self.labels, self.buttons = {}, {}
         self.status = tk.StringVar(value='Top camera | Preview only')
         for role, title in (('lamp', 'Halogen'), ('hole', 'Hole')):
@@ -162,9 +204,9 @@ class VisionWindow:
             command = self.commands.get()
             try:
                 if command[0] == 'load':
+                    torch = import_torch()
                     from ultralytics import YOLO
                     import cv2
-                    import torch
                     _, role, path, frame = command
                     device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
                     candidate = YOLO(path)
@@ -173,6 +215,7 @@ class VisionWindow:
                         save_model(role, path)
                         models[role] = candidate
                         self.ready.add(role)
+                        self.device = torch.cuda.get_device_name(0) if device != 'cpu' else 'CPU'
                     finally:
                         del candidate
                     self.results.put(('loaded', (role, Path(path).name + ' | ' + device)))
@@ -252,9 +295,9 @@ class VisionWindow:
                     self.buttons[role].configure(state='normal')
                 else:
                     self.pending = False
-                self.status.set('Holei YOLO: ' + error)
+                self.status.set('YOLO: ' + error)
         image = self.app.last_imgs.get('top')
-        if image is not None and self.restore:
+        if image is not None and self.restore and scene_shown(self.app):  # MuJoCo first, then the models
             for role, path in self.restore.items():
                 self.buttons[role].configure(state='disabled')
                 self.labels[role].set('Loading...')

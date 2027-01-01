@@ -75,7 +75,7 @@ def start(app, mode):
         vision=getattr(app,'_vision_window',None)
         yolo_enabled=bool(vision and vision.win.winfo_exists() and vision.enabled.get())
         auto=getattr(app,'_auto_leader',None)
-        details={'run':auto.run_info() if mode=='scripted' and auto is not None else None,'leader':leader_text,'joints':joints,'record':record,'mapping':mapping,'scene':scene,'locked':objects_locked(),'yolo_enabled':yolo_enabled,'yolo_loaded':bool(vision and vision.loaded)}
+        details={'run':auto.run_info() if mode=='scripted' and auto is not None else None,'leader':leader_text,'joints':joints,'record':record,'mapping':mapping,'scene':scene,'locked':objects_locked(),'yolo_enabled':yolo_enabled,'yolo_loaded':bool(vision and vision.loaded),'yolo_device':str(getattr(vision,'device','') or ''),'gpu':str(getattr(app,'skynex_renderer',None) or '').split('/')[0]}
         frame=(images,controls,status_var.get() if status_var else '',hud,getattr(app,'_web_gripper_status',''),details)
         try: frames.put_nowait(frame)
         except queue.Full:
@@ -88,6 +88,7 @@ def start(app, mode):
             try: frames.put_nowait(frame)
             except queue.Full: pass
     app._publish_ui_frame=submit
+    app._web_scene_sent=False
     def worker():
         import cv2
         port=os.environ.get('SKYNEX_PORT','8766')
@@ -116,6 +117,7 @@ def start(app, mode):
                 req=Request('http://127.0.0.1:'+port+'/api/sim-web-frame',data=payload,headers={'Content-Type':'application/json'},method='POST')
                 with urlopen(req,timeout=1.5) as response:
                     result=json.load(response)
+                    if 'scene' in encoded: app._web_scene_sent=True
                     if not minimized[0]:
                         try:
                             actions.put_nowait('__minimize__')

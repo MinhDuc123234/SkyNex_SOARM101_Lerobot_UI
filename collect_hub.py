@@ -1,4 +1,4 @@
-"""Collect Data: session status, Hugging Face account and dataset upload for the SkyNex server."""
+"""Collect Data: session status, Hugging Face account and dataset upload for the VISTA server."""
 import json
 import os
 import re
@@ -147,7 +147,7 @@ def _sim_running():
 
 
 def hf_repo_name(name):
-    """Turn the dataset name typed in SkyNex into a valid Hugging Face repo name."""
+    """Turn the dataset name typed in VISTA into a valid Hugging Face repo name."""
     name = str(name or '').strip().split('/')[-1].replace('đ', 'd').replace('Đ', 'D')
     name = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode()
     name = re.sub(r'[^A-Za-z0-9_.-]+', '_', name)

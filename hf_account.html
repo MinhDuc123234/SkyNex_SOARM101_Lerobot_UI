@@ -16,7 +16,7 @@
  // Hugging Face account in the top bar: shows whether this machine is logged in; login / logout without leaving the page.
  const $=id=>document.getElementById(id),root=$('hfa'),pop=$('hfa-pop');
  const msg=(text,kind)=>{const el=$('hfa-msg');el.textContent=text||'Token được lưu trên máy này (thư mục Hugging Face của Windows); simulator và LeRobot dùng chung.';el.className='hfa-muted hfa-msg'+(kind?' '+kind:'')};
- async function call(url,body){const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(r.status===404)throw Error('SkyNex đang chạy bản cũ chưa có chức năng này. Hãy tắt SkyNex rồi mở lại.');if(!r.ok)throw Error(d.error||('HTTP '+r.status));return d}
+ async function call(url,body){const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(r.status===404)throw Error('VISTA đang chạy bản cũ chưa có chức năng này. Hãy tắt VISTA rồi mở lại.');if(!r.ok)throw Error(d.error||('HTTP '+r.status));return d}
  function show(a){
   const inn=!!(a&&a.logged_in);root.dataset.state=inn?'in':(a&&a.error?'error':'out');
   $('hfa-label').textContent=inn?a.user:'Đăng nhập Hugging Face';$('hfa-in').hidden=!inn;$('hfa-out').hidden=inn;

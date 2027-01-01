@@ -15,9 +15,9 @@
  function formatClock(value){value=Math.max(0,Math.floor(value||0));return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0')}
  /** The run shown in the panel: a model session, or GLF-ACT described in the same terms by the simulator. */
  function currentRun(){
-  if(latest?.active&&latest.mode==='scripted'){window.skynexGlfLaunch=null;const run=latest.details?.run;return run?{...run,id:'glf-act',target:'sim'}:null}
+  if(latest?.active&&latest.mode==='scripted'){window.skynexGlfLaunch=null;const run=latest.details?.run;return run?{...run,id:'glf-act-'+run.load_started_at,target:'sim',telemetry_history:latest.telemetry_history}:null}
   const launch=window.skynexGlfLaunch;
-  if(launch&&!latest?.active&&Date.now()/1000-launch.at<90)return {id:'glf-act',target:'sim',state:'loading',load_started_at:launch.at,started_at:null,elapsed:0,duration:launch.duration};
+  if(launch&&!latest?.active&&Date.now()/1000-launch.at<90)return {id:'glf-act',target:'sim',state:'opening',load_started_at:null,started_at:null,elapsed:0,duration:launch.duration};
   return policySession;
  }
  let spaceHeld=false;  // a focused button must not be clicked by the same key press
@@ -53,19 +53,14 @@
   let elapsed=Number(s.elapsed)||0;
   if(state==='running'&&s.updated_at)elapsed+=Math.max(0,now-s.updated_at);
   const remaining=Math.max(0,duration-elapsed);
-  const phase=state==='stopped'&&!s.started_at?'Model stopped before starting':({loading:'Loading model',connecting:'Connecting to simulator',waiting:'Waiting for camera frames',running:'Model is running',paused:'Model paused',stopping:'Stopping model',returning:'Returning robot',stopped:'Model run finished',error:'Model run error'})[state]||'Preparing model';
-  text(panel,'policy-phase',phase);text(panel,'policy-load-time',formatClock(load));
+  const phase=state==='stopped'&&!s.started_at?'Model stopped before starting':({opening:'Opening MuJoCo',loading:'Loading model',connecting:'Connecting to simulator',waiting:'Waiting for camera frames',running:'Model is running',paused:'Model paused',stopping:'Stopping model',returning:'Returning robot',stopped:'Model run finished',error:'Model run error'})[state]||'Preparing model';
+  text(panel,'policy-phase',phase);text(panel,'policy-load-time',state==='opening'?'--:--':formatClock(load));
   text(panel,'policy-remaining',!s.started_at?'--:--':formatClock(remaining));
   text(panel,'policy-message',over?(s.message||''):'');
  }
  function updateMonitor(panel,session){
   const monitor=monitors.get(panel);if(!monitor)return;
   const status=panel.querySelector('[data-monitor-status]');
-  if(latest?.active&&latest.mode==='scripted'){
-   if(monitor.sessionId!==null){monitor.charts.begin();monitor.sessionId=null}
-   if(status)status.textContent='Live charts are available for imported policy models.';
-   return;
-  }
   if(!session||session.target!=='sim'||!session.id){
    if(status)status.textContent='Waiting for a model run...';
    return;
@@ -87,7 +82,7 @@
     const r=await fetch('/api/inference-session?history=1',{cache:'no-store'});
     if(!r.ok)throw Error('Monitor connection failed');
     policySession=await r.json();
-    for(const panel of panels())if(!panel.hidden){renderPolicyTiming(panel);updateMonitor(panel,policySession)}
+    for(const panel of panels())if(!panel.hidden){renderPolicyTiming(panel);updateMonitor(panel,currentRun())}
    }catch{
     for(const panel of panels())if(!panel.hidden){
      const status=panel.querySelector('[data-monitor-status]');
@@ -134,9 +129,9 @@
    if(!open)continue;
    text(panel,'heading',data.mode==='scripted'?'Automated pick & place':'Model simulation');
    text(panel,'hud',data.active?(data.hud||''):'');
-   text(panel,'gripper-status',data.active?(data.gripper_status||''):'');
    text(panel,'status',data.active?(data.status||'Simulator connected'):'Waiting for simulator...');
    const lockNote=panel.querySelector('[data-role=object-lock]');if(lockNote)lockNote.hidden=!(data.active&&data.details&&data.details.locked);
+   text(panel,'gpu',data.active&&data.details?.gpu||'--');text(panel,'yolo-device',data.active&&data.details?.yolo_device||'--');
    renderDetails(panel,data.active?data.details:null);
    panel.querySelector('[data-role=waiting]').hidden=!!data.active;
    for(const image of panel.querySelectorAll('[data-image]')){
@@ -158,8 +153,8 @@
     const action=button.dataset.action;
     if(action==='yolo_toggle'){
      const enabled=!!data.details?.yolo_enabled,loaded=!!data.details?.yolo_loaded;
-     button.hidden=false;button.disabled=!data.active;
-     button.textContent=enabled?(loaded?'YOLO: On':'YOLO: On (no model)'):'YOLO: Off';
+     button.hidden=false;button.disabled=!data.active||!loaded;
+     button.textContent=!loaded?'YOLO: loading...':enabled?'Hide YOLO boxes':'Show YOLO boxes';
      button.setAttribute('aria-pressed',enabled?'true':'false');
      continue;
     }

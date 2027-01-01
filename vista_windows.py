@@ -16,7 +16,7 @@ def main():
     with socket.socket() as sock:
         if sock.connect_ex(('127.0.0.1',8766))==0:
             raise SystemExit('Cổng 8766 đang được sử dụng. Hãy đóng ứng dụng đang dùng cổng này và mở lại.')
-    print('SkyNex Windows: http://127.0.0.1:8766',flush=True)
+    print('VISTA Windows: http://127.0.0.1:8766',flush=True)
     threading.Timer(2,lambda:webbrowser.open('http://127.0.0.1:8766')).start()
     runpy.run_path(str(ROOT/'studio_server.py'),run_name='__main__')
 

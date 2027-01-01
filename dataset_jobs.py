@@ -1,4 +1,4 @@
-"""Long dataset operations for the SkyNex dataset manager, run in their own process so they can be stopped.
+"""Long dataset operations for the VISTA dataset manager, run in their own process so they can be stopped.
 
     python dataset_jobs.py merge  OUT_REPO OUT_ROOT SRC_REPO SRC_ROOT [SRC_REPO SRC_ROOT ...]
     python dataset_jobs.py delete SRC_REPO SRC_ROOT OUT_REPO OUT_ROOT EPISODES(comma separated)
